@@ -128,6 +128,8 @@ body.pvA .pmbtn:nth-child(3){background:linear-gradient(180deg,#8B4762 0%,#6A314
 body.pvA .pmbtn:nth-child(4){background:linear-gradient(180deg,#35895C 0%,#22613F 100%)}
 body.pvA .pmbtn:nth-child(5){background:linear-gradient(180deg,#9A7A55 0%,#7A5C3B 100%)}
 body.pvA .pmbtn:nth-child(6){background:linear-gradient(180deg,#2A6E7A 0%,#1B4E57 100%)}
+body.pvA .pmbtn:nth-child(7){background:linear-gradient(180deg,#14705F 0%,#0B4A42 100%)}
+body.pvA .pmbtn:nth-child(8){background:linear-gradient(180deg,#A8433A 0%,#85302A 100%)}
 body.pvA .pmbtn:nth-child(2) .pmico{color:#8A6A10}
 /* (ب) مربعات كريمي بأطراف وأيقونات ملونة */
 body.pvB .pmbtn{background:#fff;color:#0B4A42;border:3px solid #0F5F55;box-shadow:0 3px 10px rgba(74,56,22,.10)}
@@ -138,6 +140,8 @@ body.pvB .pmbtn:nth-child(3){border-color:#7A3D55}body.pvB .pmbtn:nth-child(3) .
 body.pvB .pmbtn:nth-child(4){border-color:#2E7D4F}body.pvB .pmbtn:nth-child(4) .pmico{color:#2E7D4F}
 body.pvB .pmbtn:nth-child(5){border-color:#8A6B4F}body.pvB .pmbtn:nth-child(5) .pmico{color:#8A6B4F}
 body.pvB .pmbtn:nth-child(6){border-color:#2A6E7A}body.pvB .pmbtn:nth-child(6) .pmico{color:#2A6E7A}
+body.pvB .pmbtn:nth-child(7){border-color:#0F5F55}body.pvB .pmbtn:nth-child(7) .pmico{color:#0F5F55}
+body.pvB .pmbtn:nth-child(8){border-color:#A8433A}body.pvB .pmbtn:nth-child(8) .pmico{color:#A8433A}
 /* (ج) تركواز هادي بلونين وأيقونات دهبي */
 body.pvC .pmbtn:nth-child(odd){background:linear-gradient(180deg,#17685C 0%,#12564C 100%)}
 body.pvC .pmbtn:nth-child(even){background:linear-gradient(180deg,#12564C 0%,#0C4038 100%)}
@@ -188,6 +192,7 @@ const ICO2={
  search:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><rect x="7" y="8" width="24" height="30" rx="5" fill="currentColor" opacity=".16"/><rect x="7" y="8" width="24" height="30" rx="5" stroke="currentColor" stroke-width="2.4"/><path d="M12 16h14M12 22h14M12 28h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="30" r="7.5" fill="#FBF7F0" stroke="currentColor" stroke-width="2.8"/><path d="M37.5 35.5L42 40" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',
  clock:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><path d="M8 18l16-9 16 9v4H8z" fill="currentColor" opacity=".22"/><path d="M8 18l16-9 16 9" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="11" y="20" width="26" height="18" rx="4" fill="currentColor" opacity=".16"/><rect x="11" y="20" width="26" height="18" rx="4" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="29" r="6.5" fill="#FBF7F0" stroke="currentColor" stroke-width="2.6"/><path d="M24 25.5V29l2.6 1.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
  chart:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><rect x="7" y="26" width="8" height="14" rx="2.5" fill="currentColor" opacity=".35"/><rect x="20" y="17" width="8" height="23" rx="2.5" fill="currentColor" opacity=".6"/><rect x="33" y="9" width="8" height="31" rx="2.5" fill="currentColor"/><path d="M6 42h36" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ add:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><circle cx="24" cy="24" r="15" fill="currentColor" opacity=".18"/><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2.6"/><path d="M24 16.5v15M16.5 24h15" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>',
  store:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><path d="M9 20h30v19a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" fill="currentColor" opacity=".16"/><path d="M9 20h30v19a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="2.4"/><path d="M6 20l3-10h30l3 10a5 5 0 0 1-9 1.5A5 5 0 0 1 24 22a5 5 0 0 1-9-.5A5 5 0 0 1 6 20z" fill="currentColor" opacity=".85"/><rect x="19" y="28" width="10" height="13" rx="2" fill="currentColor"/></svg>'
 };
 
@@ -220,6 +225,7 @@ function hub(){window._scr='hub';autoSync();
      <div class="pmbtn" onclick="nums()"><div class="pmico">${ICO2.chart}</div><span>الأرقام</span><b class="pmch">‹</b></div>
      <div class="pmbtn" onclick="store()"><div class="pmico">${ICO2.store}</div><span>المخزن</span><b class="pmch">‹</b></div>
      <div class="pmbtn" onclick="takwid()"><div class="pmico">${ICO2.tak}</div><span>تكويد</span><b class="pmch">‹</b></div>
+     <div class="pmbtn" onclick="edit(null)"><div class="pmico">${ICO2.add}</div><span>إضافة فستان</span><b class="pmch">‹</b></div>
    </div>
    <h3 style="margin:14px 2px 4px;font-size:18px">النهاردة</h3>
    ${rows||'<div class="mut" style="margin:8px 2px">'+(X?'مفيش حاجة النهاردة ✔':'لسه مفيش بيانات من المحل. دوس تحديث.')+'</div>'}
@@ -323,7 +329,7 @@ function ddet(x){window._scr='ddet';window._dd=x;
      <div style="margin-top:4px">${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div>
      <div style="margin-top:6px;font-size:17px">عدد القطع: <b>${Math.max(1,+(d.qty||1))}</b> · خرج: <b>${+(d.n||0)}</b> مرة</div>
      ${d.by?`<div class="mut">سجّله: ${esc(d.by)}</div>`:''}
-     ${loc&&!loc.code?'<div class="mut">(الكود هيتحدد في الكمبيوتر)</div>':''}</div></div>
+     ${loc&&!loc.code?'<div class="mut">(الكود لسه ما وصلش من الشيت)</div>':''}</div></div>
    ${nm?`<div style="background:#fff3cd;color:#5a4300;border-radius:12px;padding:10px;font-size:16px"><b>خد بالك:</b> ${esc(nm)}</div>`:''}
    ${all.length?`<h3 style="margin:6px 2px">حجوزات الفستان (${all.length})</h3>`+all.map(b=>{
       const tag=b.st==='out'?'بره':'محجوز';
@@ -753,12 +759,12 @@ async function bkLoad(inp){const f=inp.files[0];if(!f)return;let d;try{d=JSON.pa
   if(!d||d.app!=='miss-mirna-bookings'||!Array.isArray(d.bookings)||!Array.isArray(d.dresses))return msgBox('ده مش ملف الحجوزات من الكمبيوتر');
   meta.pc=d;await persist();bk()}
 function list2(){const v=q;list();const i=$('#q');i.focus();i.setSelectionRange(v.length,v.length)}
-const row=d=>`<div class="dc" onclick="ddet('${d.uid}')">${d.photo?`<img src="${d.photo}" onclick="event.stopPropagation();viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}<div><b>${esc(lbl(d))}</b>${d.code?'':' <span class="mut">(الكود هيتحدد في الكمبيوتر)</span>'}${d.old?` <span class="mut">(قديم: ${esc(d.old)})</span>`:''}<div>${esc(d.desc)}</div>${d.by?`<div class="mut">سجّله: ${esc(d.by)}</div>`:''}${d.type?`<div><b style="color:#7a3d55">${esc(d.type)}</b></div>`:''}<div class="mut">${esc(d.color)}${(d.qty||1)>1?' · عدد القطع '+esc(d.qty):''}</div></div></div>`;
+const row=d=>`<div class="dc" onclick="ddet('${d.uid}')">${d.photo?`<img src="${d.photo}" onclick="event.stopPropagation();viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}<div><b>${esc(lbl(d))}</b>${d.code?'':' <span class="mut">(الكود لسه ما وصلش من الشيت)</span>'}${d.old?` <span class="mut">(قديم: ${esc(d.old)})</span>`:''}<div>${esc(d.desc)}</div>${d.by?`<div class="mut">سجّله: ${esc(d.by)}</div>`:''}${d.type?`<div><b style="color:#7a3d55">${esc(d.type)}</b></div>`:''}<div class="mut">${esc(d.color)}${(d.qty||1)>1?' · عدد القطع '+esc(d.qty):''}</div></div></div>`;
 function edit(id){
   cur=id?D.find(d=>d.uid===id):{uid:uid(),code:'',loc:(meta.loc=(meta.loc||0)+1),old:'',desc:'',type:'',color:'',rent:'',sale:'',notes:'',photo:''};
   photo=cur.photo||'';
   $('#v').innerHTML=`<div class="wrap">
-  <div class="two"><div><label>الكود الجديد</label><input id="c" value="${esc(cur.code||'هيتحدد في الكمبيوتر')}" disabled></div><div><label>الكود القديم</label><input id="o" value="${esc(cur.old)}"></div></div>
+  <div class="two"><div><label>الكود الجديد</label><input id="c" value="${esc(cur.code||'هيتحدد من الشيت')}" disabled></div><div><label>الكود القديم</label><input id="o" value="${esc(cur.old)}"></div></div>
   <label>الوصف / الموديل</label><input id="d" value="${esc(cur.desc)}">
  <label>نوع الفستان</label><select id="t" onchange="typePicked(this)"><option value="">-- اختر --</option>${types(cur.type).map(t=>`<option ${t===cur.type?'selected':''}>${esc(t)}</option>`).join('')}<option value="__new">+ إضافة نوع جديد...</option></select>
   <label>اللون</label><input id="l" value="${esc(cur.color)}">
@@ -1072,4 +1078,4 @@ boot();
 </script>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-</html>
+                          </html>
