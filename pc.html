@@ -1086,6 +1086,14 @@ function bookingsFiltered(){
   list=list.filter(b=>inRange(b.out));
   return {list,q,f};
 }
+function dressCodeHit(b,code){
+  const n=x=>String(x==null?'':x).replace(/[^\d]/g,'').replace(/^0+/,'');
+  const c=n(code);if(!c)return false;
+  return [b.dressId,effDress(b)].some(x=>n(x)===c);
+}
+function iqSearch(v){arg=arg||{};arg.q=v;render();const e=document.getElementById('iqq');if(e){e.focus();try{e.setSelectionRange(v.length,v.length)}catch(_){}}}
+function iqDress(v){arg=arg||{};arg.dq=String(v||'').trim();render();const e=document.getElementById('iqd');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}
+function iqDressClear(){arg=arg||{};arg.dq='';render()}
 function printBookings(){
   const {list,q,f}=bookingsFiltered();
   if(!list.length)return msgBox('مفيش حجوزات بالفلتر الحالي.','error');
@@ -1119,11 +1127,12 @@ function setIQ(k,v){S.settings.iqr=S.settings.iqr||{};S.settings.iqr[k]=v;save()
 function iqToday(){const t=today();S.settings.iqr={from:t,to:t};save();render()}
 function iqClear(){S.settings.iqr={from:'',to:''};save();render()}
 function iqList(k){
-  const q=(arg&&arg.q)||'',r=iqRange();
+  const q=(arg&&arg.q)||'',dq=(arg&&arg.dq)||'',r=iqRange();
   let list=S.bookings.filter(b=>{const d=String(INQS.find(x=>x.k===k).date(b)||'').slice(0,10);if(!d)return false;
     if(r.from&&d<r.from)return false;if(r.to&&d>r.to)return false;return true});
-  if(q)list=bSearchSort(list.filter(b=>bHit(b,q)),q);
-  return {list,q,r};
+  if(dq)list=list.filter(b=>dressCodeHit(b,dq));
+  else if(q)list=bSearchSort(list.filter(b=>bHit(b,q)),q);
+  return {list,q,dq,r};
 }
 function iqTable(list){
   if(!list.length)return '<div class="mut" style="padding:8px">مفيش نتايج في الفترة دي.</div>';
@@ -1132,19 +1141,22 @@ function iqTable(list){
   return h+'</tbody></table>';
 }
 function iqPrint(k){
-  const {list,r,q}=iqList(k);
+  const {list,r,q,dq}=iqList(k);
   if(!list.length)return msgBox('مفيش نتايج في الفترة دي.','error');
   const flt=['من '+(r.from?dd(r.from):'أول الشغل')+' إلى '+(r.to?dd(r.to):dd(today()))];
   if(q)flt.push('بحث: '+q);
+  if(dq)flt.push('رقم الفستان: '+dq);
   printTableOf(INQS.find(x=>x.k===k).title,list,flt);
 }
 VIEWS.inq=()=>{
-  const r=iqRange(),q=(arg&&arg.q)||'';
+  const r=iqRange(),q=(arg&&arg.q)||'',dq=(arg&&arg.dq)||'';
   let h=`<h2>الاستعلامات</h2><div class="card" style="display:inline-flex;gap:8px;align-items:end;flex-wrap:wrap;padding:8px 10px;margin-bottom:10px;width:auto">
    <div style="width:142px"><label style="margin:0 0 2px">من تاريخ</label><input class="dt" inputmode="numeric" placeholder="من 31/12/2026" value="${ddv(r.from)}" oninput="dtAuto(this)" onblur="dtFix(this)" onchange="setIQ('from',dISO(this.value))"></div>
    <div style="width:142px"><label style="margin:0 0 2px">إلى تاريخ</label><input class="dt" inputmode="numeric" placeholder="إلى 31/12/2026" value="${ddv(r.to)}" oninput="dtAuto(this)" onblur="dtFix(this)" onchange="setIQ('to',dISO(this.value))"></div>
    <button class="btn w" onclick="iqToday()">النهاردة</button><button class="btn w" onclick="iqClear()">مسح الفلتر</button>
-   <div style="width:240px"><label style="margin:0 0 2px">بحث</label><input id="iqq" placeholder="اسم / تليفون / كود فستان / رقم حجز" value="${esc(q)}" oninput="go('inq',{q:this.value})"></div></div>`;
+   <div style="width:240px"><label style="margin:0 0 2px">بحث</label><input id="iqq" placeholder="اسم / تليفون / كود فستان / رقم حجز" value="${esc(q)}" oninput="iqSearch(this.value)"></div>
+   <div style="width:150px"><label style="margin:0 0 2px">رقم الفستان</label><input id="iqd" inputmode="numeric" placeholder="مثلاً 3" value="${esc((arg&&arg.dq)||'')}" oninput="iqDress(this.value)"></div>
+   <button class="btn y" onclick="iqDress($('#iqd')?$('#iqd').value:'')">🔎 بحث برقم الفستان</button>${(arg&&arg.dq)?`<button class="btn w" onclick="iqDressClear()">✖ إلغاء بحث الفستان (${esc(arg.dq)})</button>`:''}</div>`;
   INQS.forEach(x=>{
     const {list}=iqList(x.k);
     h+=`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><div><h3 style="margin:0">${x.title} (${list.length})</h3><div class="mut" style="font-size:13px">${x.hint}</div></div><button class="btn g" onclick="iqPrint('${x.k}')">🖨 طباعة</button></div><div style="overflow:auto">${iqTable(list)}</div></div>`;
