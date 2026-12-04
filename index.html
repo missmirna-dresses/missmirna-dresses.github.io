@@ -77,6 +77,13 @@ label{color:#6b6152}
 #hbar button.h:active{background:#0B4A42}
 #hbar button[disabled]{opacity:.38;box-shadow:none;transform:none}
 #hbar button.cur{background:#0B4A42;border-color:#0B4A42;box-shadow:inset 0 -4px 0 #C9A227}
+.pmenu{background:#fff;border:1px solid #EFE5D5;border-radius:16px;overflow:hidden;box-shadow:0 1px 5px #0001;margin:10px 0}
+.pmrow{display:flex;align-items:center;gap:10px;padding:15px 14px;border-bottom:1px solid #F2EBE1;font-size:19px;font-weight:700;color:#0F5F55;min-height:58px}
+.pmrow:active{background:#EEF4F1}
+.pmrow:last-child{border-bottom:0}
+.pmrow span{flex:1;text-align:right}
+.pmrow svg{flex:none;color:#0F5F55}
+.pmch{color:#C9A227;font-size:24px;font-weight:700}
 #hbar .bdg{display:none;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:11px;background:#b3261e;color:#fff;font-size:13px;font-weight:700;padding:0 5px;margin-inline-start:2px}
 .ptiles{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
 .ptile{background:#fff;border:1px solid #EFE5D5;border-radius:18px;padding:14px 13px;text-align:right;font-size:17px;font-weight:bold;color:#241f1a;box-shadow:0 2px 10px rgba(74,56,22,.07);display:flex;align-items:center;gap:12px}
@@ -146,17 +153,17 @@ function hub(){window._scr='hub';autoSync();
     rows=tOut.map(b=>row(b,'خروج النهاردة','هتخرج النهاردة')).join('')+tRet.map(b=>row(b,'راجع النهاردة','رجوع النهاردة')).join('')+X.late.map(b=>row(b,'متأخر '+b.late+' يوم','كان لازم يرجع '+fd(b.ret))).join('')}
   $('#cnt').textContent=D.length+' فستان';
   $('#v').innerHTML=`<div class="wrap">
-   <input id="hq" placeholder="🔍 بحث سريع: كود فستان، اسم عميلة، أو نوع" value="${esc(hq)}" oninput="hq=this.value;hqRender()">
+   <input id="hq" placeholder="🔍 بحث بكود الفستان" value="${esc(hq)}" oninput="hq=this.value;hqRender()">
    <div id="hqr"></div>
    <div class="kp"><div role="button" onclick="tday('out')" style="cursor:pointer"><b>${o}</b>خارجة النهاردة</div><div role="button" onclick="tday('ret')" style="cursor:pointer"><b>${r}</b>راجعة</div><div role="button" onclick="tday('late')" style="cursor:pointer"><b>${l}</b>متأخر</div></div>
    <button class="btn y" style="font-size:22px;padding:20px 16px;text-align:right;border-radius:18px" onclick="edit(null)"><span style="display:inline-flex;align-items:center;gap:10px">${ICO.cam}صوّر فستان جديد</span><small style="display:block;font-size:14px;font-weight:normal;margin-top:4px">صوّره، اكتب نوعه ولونه، وخد الكود لوحده</small></button>
-   <div class="ptiles">
-     <div class="ptile" onclick="bk()">${ICO.cal}<span>دفتر الخروج</span></div>
-     <div class="ptile" onclick="list()">${ICO.dress}<span>الفساتين</span></div>
-     <div class="ptile" onclick="inq()">${ICO.search}<span>الاستعلامات</span></div>
-     <div class="ptile" onclick="sched()">${ICO.clock}<span>استلامات النهاردة</span></div>
-     <div class="ptile" onclick="nums()">${ICO.chart}<span>الأرقام</span></div>
-     <div class="ptile" onclick="store()">${ICO.store}<span>المخزن</span></div>
+   <div class="pmenu">
+     <div class="pmrow" onclick="bk()">${ICO.cal}<span>دفتر الخروج</span><b class="pmch">‹</b></div>
+     <div class="pmrow" onclick="list()">${ICO.dress}<span>الفساتين</span><b class="pmch">‹</b></div>
+     <div class="pmrow" onclick="inq()">${ICO.search}<span>الاستعلامات</span><b class="pmch">‹</b></div>
+     <div class="pmrow" onclick="sched()">${ICO.clock}<span>استلامات النهاردة</span><b class="pmch">‹</b></div>
+     <div class="pmrow" onclick="nums()">${ICO.chart}<span>الأرقام</span><b class="pmch">‹</b></div>
+     <div class="pmrow" onclick="store()">${ICO.store}<span>المخزن</span><b class="pmch">‹</b></div>
    </div>
    <h3 style="margin:14px 2px 4px;font-size:18px">النهاردة</h3>
    ${rows||'<div class="mut" style="margin:8px 2px">'+(X?'مفيش حاجة النهاردة ✔':'لسه مفيش بيانات من المحل. دوس تحديث.')+'</div>'}
@@ -247,6 +254,7 @@ function needMore(d,list){
 }
 function ddet(x){window._scr='ddet';window._dd=x;
   const loc=D.find(d=>d.uid===x);
+  if(!loc&&!drOf(x)){document.getElementById('v').innerHTML='<div class="wrap"><div class="mut">الفستان مش موجود في النسخة اللي على الموبايل.</div><button class="btn w" onclick="scr()">رجوع</button></div>';return}
   const code=loc?lbl(loc):x;
   const d=loc?{id:code,desc:loc.desc,type:loc.type,color:loc.color,photo:loc.photo,qty:loc.qty,by:loc.by,n:0}:drOf(x);
   const all=((meta.pc&&meta.pc.bookings)||[]).filter(y=>effD(y)===code).sort((a,b)=>a.out<b.out?1:-1);
@@ -255,7 +263,7 @@ function ddet(x){window._scr='ddet';window._dd=x;
   const nm=needMore(d,all);
   $('#v').innerHTML=`<div class="wrap">
    <div class="dc" style="display:block">${d.photo?`<img src="${d.photo}" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px" onclick="viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}
-    <div style="padding-top:8px"><b style="font-size:20px">${esc(code)}</b>
+    <div style="padding-top:8px"><b style="font-size:20px">${esc(code)}</b> ${(()=>{const o=all.find(y=>y.st==="out");const bk=all.find(y=>y.st==="booked"&&String(y.out)>=today());const col=o?"#c0392b":bk?"#d4a24c":"#2d7d4f";const tx=o?"بره المحل":bk?"محجوز":"متاح دلوقتي";return `<span style="background:${col};color:#fff;border-radius:9px;padding:2px 10px;font-size:14px;font-weight:bold">${tx}</span>`})()}
      <div style="margin-top:4px">${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div>
      <div style="margin-top:6px;font-size:17px">عدد القطع: <b>${Math.max(1,+(d.qty||1))}</b> · خرج: <b>${+(d.n||0)}</b> مرة</div>
      ${d.by?`<div class="mut">سجّله: ${esc(d.by)}</div>`:''}
@@ -271,6 +279,7 @@ function ddet(x){window._scr='ddet';window._dd=x;
    ${act?waBtn(txt,act.phone):''}
    ${act?`<div class="mut" style="background:#f2f2f2;border-radius:10px;padding:8px;font-size:14px">الرسالة الجاهزة: ${esc(txt)}</div>`:''}
    ${loc?`<button class="btn y" onclick="edit('${loc.uid}')">✏️ تعديل بيانات الفستان</button>`:''}
+   <button class="btn g" onclick="window.print()">🖨 طباعة / حفظ PDF</button>
    <button class="btn w" onclick="scr()">رجوع</button></div>`}
 
 /* ===== بحث سريع (الرئيسية) ===== */
@@ -279,9 +288,9 @@ function hqRender(){
   const box=document.getElementById('hqr');if(!box)return;
   const q=(hq||'').trim();if(!q){box.innerHTML='';return}
   const pc=meta.pc||{dresses:[],bookings:[]};
-  const bs=(pc.bookings||[]).filter(b=>[b.name,b.phone,b.dressId,b.id].join(' ').includes(q)).slice(0,6);
-  const ds=(pc.dresses||[]).filter(d=>[d.id,d.old,d.desc,d.type,d.color].join(' ').includes(q)).slice(0,6);
-  const lo=D.filter(d=>[lbl(d),d.old,d.desc,d.type,d.color].join(' ').includes(q)).slice(0,6);
+  const bs=(pc.bookings||[]).filter(b=>chit(effD(b)||b.dressId,q)).slice(0,6);
+  const ds=(pc.dresses||[]).filter(d=>chit(d.id,q)).slice(0,6);
+  const lo=D.filter(d=>chit(lbl(d),q)).slice(0,6);
   const out=[]
   const th=ph=>ph?`<img src="${ph}">`:'<div class="ph">مفيش صورة</div>';
   bs.forEach(b=>{const dd0=(pc.dresses||[]).find(x=>x.id===b.dressId)||{};out.push(`<div class="dc" style="cursor:pointer" onclick="bdet('${b.id}')">${th(dd0.photo)}<div><b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> · ${esc(b.name||'')}<div class="mut">حجز · خروج ${fd(b.out)} · رجوع ${fd(b.ret)}</div></div></div>`)});
@@ -393,12 +402,12 @@ async function saveName(){const n=($('#nm').value||'').trim();if(!n)return msgBo
 async function skipName(){meta.asked=true;await persist();list()}
 function list(){window._scr='list';
   bkAuto=0;cur=null;photo=null;$('#cnt').textContent=D.length+' فستان';
-  const L=D.filter(d=>!q||(lbl(d)+' '+d.old+' '+d.desc+' '+d.color+' '+(d.type||'')).includes(q));
+  const L=D.filter(d=>chit(lbl(d),q));
   const un=D.filter(d=>!meta.lastExport||(d.mod||'')>meta.lastExport).length;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   $('#v').innerHTML=`<div class="wrap">
   ${ios&&!sa?'<div class="warn">مهم: قبل ما تسجل أي فستان اضغط زرار المشاركة (المربع والسهم) ثم "إضافة إلى الشاشة الرئيسية"، وافتح التطبيق من الأيقونة. اللي بيتسجل في سفاري مش بيظهر في الأيقونة.</div>':''}
-  <input id="q" placeholder="بحث بالكود أو الوصف أو النوع أو اللون" value="${esc(q)}" oninput="q=this.value;list2()">
+  <input id="q" placeholder="بحث بكود الفستان" value="${esc(q)}" oninput="q=this.value;list2()">
   ${un?`<div class="warn">${un} فستان لسه ما اتبعتوش للكمبيوتر</div>`:(D.length?'<div class="msg">كل الفساتين اتبعتت ✔</div>':'')}
   <div id="L">${L.map(row).join('')||'<div class="mut" style="margin:20px 0">لسه مفيش فساتين. اضغط "+ فستان جديد".</div>'}</div></div>
   <div class="bar"><button class="btn y" onclick="edit(null)">+ فستان جديد</button><button class="btn g" onclick="exportFile()">إرسال للكمبيوتر</button></div>
@@ -472,7 +481,7 @@ function alList(){
   return al;
 }
 let _alC=-1;
-function alN(){if(_alC>=0)return _alC;try{_alC=alList().length}catch(e){_alC=0}return _alC}
+function alN(){try{return alList().length}catch(e){return 0}}
 function updBadge(){const b=document.getElementById('hbn');if(!b)return;const n=alN();b.textContent=n>9?'9+':String(n);b.style.display=n?'inline-block':'none'}
 function alertsScr(){window._scr='alerts';const L=alList();
  document.getElementById('v').innerHTML='<div class="wrap"><h3>🔔 التنبيهات ('+L.length+')</h3>'+(L.length?L.map(a=>'<div style="background:#fff;border-right:6px solid '+a[0]+';padding:10px 12px;border-radius:12px;margin:8px 0;box-shadow:0 1px 4px #0001"><b>'+a[1]+'</b><div style="margin-top:4px">'+a[2]+'</div></div>').join(''):'<div class="mut">مفيش تنبيهات دلوقتي.</div>')+'</div>';
@@ -613,11 +622,12 @@ function iqList(k){
   const r=iqRange(),q=(iqQ||'').trim(),dq=(iqD||'').trim();
   const ds={};pc.dresses.forEach(d=>ds[d.id]=d);
   return pc.bookings.filter(b=>{const d=String(b.out||'').slice(0,10);if(!d)return false;if(r.from&&d<r.from)return false;if(r.to&&d>r.to)return false;return true})
-    .filter(b=>dq?iqCodeHit(b,dq):(!q||[b.name,b.phone,b.dressId,b.id,(ds[b.dressId]||{}).desc||''].join(' ').includes(q)))
+    .filter(b=>dq?iqCodeHit(b,dq):chit(effD(b)||b.dressId,q))
     .sort((a,b)=>String(a.out)<String(b.out)?-1:1);
 }
 function perfRows(){return ((meta.pc&&meta.pc.perf)||[])}
 function dcode(x){return String(x==null?'':x).replace(/[^\d]/g,'').replace(/^0+/,'')}
+const chit=(id,q)=>{if(!String(q==null?'':q).trim())return true;const k=dcode(q);if(!k)return false;const c=dcode(id);return c===k||(k.length<4&&c.startsWith(k))}
 function dressHistHTML(code){
   const c=dcode(code);if(!c)return '';
   const d=((meta.pc&&meta.pc.dresses)||[]).find(x=>dcode(x.id)===c)||{};
@@ -644,7 +654,7 @@ function inq(){window._scr='inq';autoSync();
     <div style="flex:1;min-width:130px"><div class="mut">إلى تاريخ</div><input type="date" value="${r.to}" onchange="iqSet('to',this.value)"></div>
    </div>
    <div class="noprint" style="display:flex;gap:6px;margin-bottom:8px"><button class="btn w" onclick="iqToday()">النهاردة</button><button class="btn w" onclick="iqClear()">مسح الفلتر</button></div>
-   <div class="noprint" style="margin-bottom:8px"><input id="iqq" placeholder="بحث: اسم / تليفون / كود فستان / رقم حجز" value="${esc(iqQ)}" oninput="iqQset(this.value)"></div>
+   <div class="noprint" style="margin-bottom:8px"><input id="iqq" placeholder="بحث بكود الفستان" value="${esc(iqQ)}" oninput="iqQset(this.value)"></div>
    <div class="noprint" style="display:flex;gap:6px;margin-bottom:8px;align-items:center"><input id="iqd" inputmode="numeric" placeholder="رقم الفستان (مثلاً 3)" value="${esc(iqD)}" style="flex:1" oninput="iqDset(this.value)"><button class="btn y" style="width:auto;white-space:nowrap" onclick="iqDset(document.getElementById('iqd').value)">🔎 بحث برقم الفستان</button>${iqD?`<button class="btn w" style="width:auto" onclick="iqDset('')">✖</button>`:''}</div>`;
   if(iqD)h+=dressHistHTML(iqD);
   h+=`<div class="mut" style="margin-bottom:6px">من ${fd(r.from)} إلى ${fd(r.to)}${iqQ?' · بحث: '+esc(iqQ):''}${iqD?' · رقم الفستان: '+esc(iqD):''}</div>`;
@@ -665,17 +675,17 @@ function bk(){window._scr='bk';
   <input type="file" id="pcf" accept=".txt,.json,text/plain,application/json" hidden onchange="bkLoad(this)"><button class="btn g" onclick="$('#pcf').click()">📥 تحديث من الكمبيوتر (ملف)</button><button class="btn w" onclick="list()">رجوع</button></div>`;return}
   const ds={};pc.dresses.forEach(d=>ds[d.id]=d);
   const inn=pc.dresses.filter(d=>d.st==='in'),out=pc.bookings.filter(b=>b.st==='out').sort((a,b)=>a.ret<b.ret?-1:1),bkd=pc.bookings.filter(b=>b.st==='booked').sort((a,b)=>a.out<b.out?-1:1);
-  const m=(t,x)=>!bkQ||t.includes(bkQ);
+  const m=(t,x)=>chit(t,bkQ);
   const dtxt=d=>d?[d.id,d.old,d.desc,d.type,d.color].join(' '):'';
   const btxt=b=>[b.name,b.phone,b.dressId,b.id,dtxt(ds[b.dressId])].join(' ');
   const fb=(b,tag,col)=>{const d=ds[b.dressId]||{};return `<div class="dc" onclick="bdet('${b.id}')" style="cursor:pointer">${d.photo?`<img src="${d.photo}" onclick="event.stopPropagation();viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}<div><b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> <span style="background:${col};color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold">${tag}${b.late?' - متأخر '+b.late+' يوم':''}</span><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div><div><b>${esc(b.name)}</b></div>${b.phone?`<div><a href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a></div>`:''}<div class="mut">${b.st==='out'?'خروج':'هتخرج'}: ${fd(b.out)} · ${b.st==='out'?'رجوع':'هترجع'}: ${fd(b.ret)}</div><div class="mut">حجز ${esc(b.id)}${b.rem?' · باقي: '+b.rem:''}</div></div></div>`};
   const fi=d=>{const nx=bkd.find(b=>b.dressId===d.id);return `<div class="dc" onclick="ddet('${d.id}')" style="cursor:pointer">${d.photo?`<img src="${d.photo}" onclick="event.stopPropagation();viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}<div><b>${esc(d.id)}</b> <span style="background:#2d7d4f;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold">جوه المحل</span><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div>${nx?`<div class="mut">محجوز جاي: ${esc(nx.name)} من ${fd(nx.out)}</div>`:''}</div></div>`};
   let rows;
-  if(bkQ){rows=out.filter(b=>m(btxt(b))).map(b=>fb(b,'بره','#c0392b')).concat(bkd.filter(b=>m(btxt(b))).map(b=>fb(b,'محجوز','#d4a24c'))).concat(inn.filter(d=>m(dtxt(d))).map(fi))}
+  if(bkQ){rows=out.filter(b=>chit(effD(b)||b.dressId,bkQ)).map(b=>fb(b,'بره','#c0392b')).concat(bkd.filter(b=>chit(effD(b)||b.dressId,bkQ)).map(b=>fb(b,'محجوز','#d4a24c'))).concat(inn.filter(d=>chit(d.id,bkQ)).map(fi))}
   else rows=bkF==='in'?inn.map(fi):bkF==='out'?out.map(b=>fb(b,'بره','#c0392b')):bkd.map(b=>fb(b,'محجوز','#d4a24c'));
   const at=pc.at?new Date(pc.at):null,age=at?Math.floor((Date.now()-at)/864e5):0;
   const bt=(k,l,n,c,tc)=>`<button class="btn" style="background:${c};color:${tc||'#fff'};padding:12px 2px;flex:1;${!bkQ&&bkF===k?'outline:3px solid #333':''}" onclick="bkF='${k}';bkQ='';bk()">${l}<br>${n}</button>`;
-  $('#v').innerHTML=`<div class="wrap"><input id="bq" placeholder="بحث: اسم أو تليفون أو موديل" value="${esc(bkQ)}" oninput="bkQ=this.value;bk2()">
+  $('#v').innerHTML=`<div class="wrap"><input id="bq" placeholder="بحث بكود الفستان" value="${esc(bkQ)}" oninput="bkQ=this.value;bk2()">
   <div style="display:flex;gap:6px;margin:8px 0">${bt('in','جوه المحل',inn.length,'#2d7d4f')}${bt('out','بره عند العميلة',out.length,'#c0392b')}${bt('booked','محجوز جاي',bkd.length,'#d4a24c','#000')}</div>
   <div class="mut">${esc(bkMsg)}</div><div class="mut">آخر نسخة من الكمبيوتر: ${at?at.toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}):''}${age>=1?' <b style="color:#c0392b">(من '+age+' يوم، اطلب ملف جديد)</b>':''}</div>
   <div id="L">${rows.join('')||'<div class="mut" style="margin:20px 0">مفيش نتائج</div>'}</div>
@@ -734,11 +744,11 @@ async function exportFile(){
   meta.lastExport=new Date().toISOString();await persist();msgBox('الملف اتحفظ في الملفات / التنزيلات. ابعته على واتساب للكمبيوتر.');list();
 }
 let cq='',ct='';
-const cardH=d=>`<div class="cc"><div class="im">${d.photo?`<img src="${d.photo}">`:'مفيش صورة'}</div><div class="tx"><b>${esc(lbl(d))}</b>${d.old?`<div>قديم: ${esc(d.old)}</div>`:''}<div>${esc(d.type||'-')} · ${esc(d.color||'-')}</div>${d.desc?`<div class="mut">${esc(d.desc)}</div>`:''}</div></div>`;
-const cList=()=>D.filter(d=>(!ct||d.type===ct)&&(!cq||(lbl(d)+' '+d.old+' '+d.desc+' '+d.color+' '+(d.type||'')).includes(cq)));
+const cardH=d=>`<div class="cc" onclick="ddet('${d.uid}')" style="cursor:pointer"><div class="im">${d.photo?`<img src="${d.photo}">`:'مفيش صورة'}</div><div class="tx"><b>${esc(lbl(d))}</b>${d.old?`<div>قديم: ${esc(d.old)}</div>`:''}<div>${esc(d.type||'-')} · ${esc(d.color||'-')}</div></div></div>`;
+const cList=()=>D.filter(d=>(!ct||d.type===ct)&&chit(lbl(d),cq));
 function cat(){
   const L=cList();
-  $('#v').innerHTML=`<div class="wrap"><div class="noprint"><input id="cq" placeholder="بحث" value="${esc(cq)}" oninput="cq=this.value;cat2()">
+  $('#v').innerHTML=`<div class="wrap"><div class="noprint"><input id="cq" placeholder="بحث بكود الفستان" value="${esc(cq)}" oninput="cq=this.value;cat2()">
   <label>النوع</label><select id="ct" onchange="ct=this.value;cat()"><option value="">كل الأنواع</option>${types().map(t=>`<option ${t===ct?'selected':''}>${esc(t)}</option>`).join('')}</select>
   <div class="mut" style="margin-top:6px">${L.length} فستان</div>
   <button class="btn g" onclick="catImg()">📤 مشاركة كصور</button>
@@ -975,4 +985,4 @@ boot();
 </script>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-             </html>
+  </html>
