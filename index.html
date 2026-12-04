@@ -69,9 +69,13 @@ label{color:#6b6152}
 .dc{background:#fff;border:1px solid #EFE5D5;border-radius:16px;box-shadow:0 2px 10px rgba(74,56,22,.07);padding:10px}
 .dc img,.dc .ph{width:74px;height:92px;border-radius:12px;background:#F2ECE1}
 .kp div{background:#fff;border:1px solid #EFE5D5;border-radius:16px}.kp b{color:#0F5F55;font-size:26px}
-#hbar{background:#FBF7F0;box-shadow:none;border-bottom:1px solid #EFE5D5}
-#hbar button{background:#fff;border:1px solid #E6DBC5;color:#0B4A42}
-#hbar button.h{background:#0F5F55;color:#fff;border-color:#0F5F55}
+#hbar{background:#FBF7F0;box-shadow:none;border-bottom:1px solid #EFE5D5;padding:10px 12px;gap:9px}
+#hbar button{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid #0F5F55;color:#0F5F55;font-size:15.5px;font-weight:700;border-radius:12px;padding:10px 16px;box-shadow:0 1px 3px rgba(15,95,85,.14);transition:transform .08s ease,background .15s ease}
+#hbar button:active{transform:scale(.96);background:#EEF4F1}
+#hbar button svg{flex:none;display:block}
+#hbar button.h{background:#0F5F55;color:#fff;border-color:#0F5F55;box-shadow:0 2px 8px rgba(15,95,85,.28)}
+#hbar button.h:active{background:#0B4A42}
+#hbar button[disabled]{opacity:.38;box-shadow:none;transform:none}
 .ptiles{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
 .ptile{background:#fff;border:1px solid #EFE5D5;border-radius:18px;padding:14px 13px;text-align:right;font-size:17px;font-weight:bold;color:#241f1a;box-shadow:0 2px 10px rgba(74,56,22,.07);display:flex;align-items:center;gap:12px}
 .ptile svg{flex:none;margin:0}
@@ -91,7 +95,7 @@ body.vb .ptile b{font-size:22px;margin:0}
 </head>
 <body>
 <header style="flex-wrap:wrap"><b><span style="display:inline-block;width:36px;height:36px;border-radius:50%;background:#fff;color:#1B7A6E;text-align:center;line-height:36px;margin-left:10px;font-weight:bold;font-size:18px">م</span>ميس ميرنا</b><span id="cnt"></span><div id="dmb" style="width:100%"></div></header>
-<div id="hbar"><button id="hbk" onclick="goBack()">‹ رجوع</button><button class="h" onclick="hub()">الرئيسية</button></div>
+<div id="hbar"><button id="hbk" onclick="goBack()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><span>رجوع</span></button><button class="h" onclick="hub()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M6.5 9.8V20h11V9.8"/></svg><span>الرئيسية</span></button></div>
 <div id="v"></div>
 <script>
 'use strict';
@@ -957,4 +961,4 @@ boot();
 </script>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-</html>
+      </html>
