@@ -9,8 +9,11 @@
 :root{--pri:#1B7A6E;--pri2:#14655C;--top:#2A8C7F;--bg:#F7F5EF;--bd:#E8E4DA;--gold:#C9A227;--mut:#6B7280}
 body{margin:0;font-family:Tahoma,Arial,"Segoe UI",sans-serif;font-size:15px;background:var(--bg);color:#22201d;height:100vh;overflow:hidden}
 #app{display:flex;height:100vh}
-#side{width:240px;background:var(--pri);color:#fff;padding:10px 8px;height:100vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;flex:none}
-#side::-webkit-scrollbar{width:0;height:0}
+#side{width:240px;background:var(--pri);color:#fff;padding:10px 8px;height:100vh;max-height:100vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.55) transparent;flex:none}
+#side::-webkit-scrollbar{width:7px;height:7px}
+#side::-webkit-scrollbar-track{background:rgba(255,255,255,.08)}
+#side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.5);border-radius:6px}
+#side::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.75)}
 #side h1{font-size:17px;margin:6px 4px 10px;text-align:center;line-height:1.4}
 #side button{display:flex;justify-content:space-between;align-items:center;width:100%;margin:3px 0;padding:8px 10px;font-size:14px;font-family:inherit;border:0;border-radius:8px;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;text-align:right}
 #side button.on{background:#fff;color:var(--pri2);font-weight:bold}
@@ -338,7 +341,15 @@ const NAVG=[
  ['الإدارة',[['users','👥 المستخدمين والأكواد'],['mobsend','📲 إرسال للموبايل'],['settings','الإعدادات والنسخ الاحتياطي']]]
 ];
 let navOpen={0:true,1:false,2:false,3:false};
-function navToggle(i){navOpen[i]=!navOpen[i];render()}
+function navToggle(i){
+  const was=!!navOpen[i];
+  Object.keys(navOpen).forEach(k=>{navOpen[k]=false});
+  navOpen[i]=!was;
+  render();
+  const el=document.getElementById('navg'+i);
+  if(el)el.scrollIntoView({block:'nearest'});
+  if(navOpen[i]){const box=document.getElementById('navb'+i);if(box)box.scrollIntoView({block:'nearest'})}
+}
 let route='home',arg=null;
 function go(r,a,noPush){route=r;arg=a===undefined?null:a;
   try{if(!noPush)history.pushState({r:r,a:arg===null?null:JSON.parse(JSON.stringify(arg))},'','#'+r)}catch(e){location.hash=r}
@@ -475,7 +486,7 @@ function render(){
   $('#side').innerHTML=`<h1>${esc(S.settings.shop)}</h1>`+NAVG.map((g,gi)=>{
     const open=navOpen[gi]||g[1].some(it=>it[0]===route);
     const inner=g[1].map(([k,l])=>`<button class="${k==='new'?'big':''} ${route===k?'on':''}" onclick="go('${k}')"><span>${l}</span>${k==='alerts'&&n?`<span class="badge">${n}</span>`:''}${k==='reqs'&&(S.reqs||[]).filter(r=>r.st==='new').length?`<span class="badge">${(S.reqs||[]).filter(r=>r.st==='new').length}</span>`:''}</button>`).join('');
-    return `<button class="navg" onclick="navToggle(${gi})"><span>${open?'▾':'▸'} ${g[0]}</span></button>`+(open?inner:'');
+    return `<button class="navg ${open?'open':''}" id="navg${gi}" onclick="navToggle(${gi})"><span>${open?'▾':'▸'} ${g[0]}</span></button>`+(open?`<div id="navb${gi}" class="navbox">${inner}</div>`:'');
   }).join('');
   const locked=!!LOCKROUTES[route]&&!lockUnlocked(route);
   const v=VIEWS[route]||VIEWS.home;
@@ -2086,4 +2097,4 @@ boot();
 <button class="fab" title="الرئيسية" onclick="go('home')">⌂</button>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
- </html>
+</html>
