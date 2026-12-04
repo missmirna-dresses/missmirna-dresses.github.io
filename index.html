@@ -80,8 +80,8 @@ function home(){const r=meta.role;
 function hub(){window._scr='hub';autoSync();
   const X=stData(),t=today();let o=0,r=0,l=0,cards='';
   if(X){const act=X.act;const tOut=act.filter(b=>b.st==='booked'&&b.out===t),tRet=act.filter(b=>b.st==='out'&&b.ret===t);o=tOut.length;r=tRet.length;l=X.late.length;
-    const cc=(b,lab)=>`<div class="dc" style="display:block;cursor:pointer" onclick="bdet('${b.id}')"><b>${esc(b.dressId)}</b> · ${esc(b.name)}<div class="mut">${lab}</div></div>`;
-    cards=tOut.map(b=>cc(b,'خروج النهاردة')).join('')+tRet.map(b=>cc(b,'راجع النهاردة')).join('')+X.late.map(b=>`<div class="dc" style="display:block;cursor:pointer" onclick="bdet('${b.id}')"><b>${esc(b.dressId)}</b> · ${esc(b.name)} <span style="float:left;background:#ffe0e0;color:#b00;border-radius:8px;padding:2px 8px;font-size:13px">متأخر ${b.late} يوم</span><div class="mut">كان لازم يرجع ${fd(b.ret)}</div></div>`).join('')}
+    const cc=(b,lab)=>`<div class="dc" style="display:block;cursor:pointer" onclick="bdet('${b.id}')"><b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> · ${esc(b.name)}<div class="mut">${lab}</div></div>`;
+    cards=tOut.map(b=>cc(b,'خروج النهاردة')).join('')+tRet.map(b=>cc(b,'راجع النهاردة')).join('')+X.late.map(b=>`<div class="dc" style="display:block;cursor:pointer" onclick="bdet('${b.id}')"><b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> · ${esc(b.name)} <span style="float:left;background:#ffe0e0;color:#b00;border-radius:8px;padding:2px 8px;font-size:13px">متأخر ${b.late} يوم</span><div class="mut">كان لازم يرجع ${fd(b.ret)}</div></div>`).join('')}
   $('#cnt').textContent=D.length+' فستان';
   $('#v').innerHTML=`<div class="wrap">
   <input id="hq" placeholder="🔍 بحث سريع: كود، اسم عميلة، أو نوع" value="${esc(hq)}" oninput="hq=this.value;hqRender()">
@@ -99,10 +99,12 @@ function hub(){window._scr='hub';autoSync();
   </div>`}
 
 /* ===== تفاصيل الحجز / الفستان + واتساب ===== */
+const effD=b=>(b&&b.outDress)||(b&&b.dressId)||'';
+const subN=b=>(b&&b.outDress&&b.outDress!==b.dressId)?('خرج بدله عن '+b.dressId):'';
 function waNum(p){let n=String(p||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('0'))n='20'+n.slice(1);return n}
 function waOk(p){return waNum(p).length>=10}
 function waMsg(b,d){
-  const nm=b.name||'',code=b.dressId||'';
+  const nm=b.name||'',code=effD(b);
   const ds=[d&&d.desc,d&&d.color].filter(Boolean).join(' ');
   const item=code+(ds?' ('+ds+')':'');
   if(b.st==='out'){
@@ -131,7 +133,7 @@ function bdet(id){window._scr='bdet';window._bd=id;
   const txt=waMsg(b,d);
   $('#v').innerHTML=`<div class="wrap">
    <div class="dc" style="display:block">${d.photo?`<img src="${d.photo}" style="width:100%;max-height:300px;object-fit:cover;border-radius:12px" onclick="viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}
-    <div style="padding-top:8px"><b style="font-size:20px">${esc(b.dressId)}</b> <span style="background:${col};color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:bold">${tag}${b.late?' - متأخر '+b.late+' يوم':''}</span>
+    <div style="padding-top:8px"><b style="font-size:20px">${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> <span style="background:${col};color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:bold">${tag}${b.late?' - متأخر '+b.late+' يوم':''}</span>
      <div style="margin-top:4px">${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div></div></div>
    <div class="dc" style="display:block">
     <h3 style="margin:2px 0 6px">العميلة</h3>
@@ -164,7 +166,7 @@ function ddet(x){window._scr='ddet';window._dd=x;
   const loc=D.find(d=>d.uid===x);
   const code=loc?lbl(loc):x;
   const d=loc?{id:code,desc:loc.desc,type:loc.type,color:loc.color,photo:loc.photo,qty:loc.qty,by:loc.by,n:0}:drOf(x);
-  const all=((meta.pc&&meta.pc.bookings)||[]).filter(y=>y.dressId===code).sort((a,b)=>a.out<b.out?1:-1);
+  const all=((meta.pc&&meta.pc.bookings)||[]).filter(y=>effD(y)===code).sort((a,b)=>a.out<b.out?1:-1);
   const act=all.find(y=>y.st==='out')||all[0];
   const txt=act?waMsg(act,d):'';
   const nm=needMore(d,all);
@@ -199,7 +201,7 @@ function hqRender(){
   const lo=D.filter(d=>[lbl(d),d.old,d.desc,d.type,d.color].join(' ').includes(q)).slice(0,6);
   const out=[]
   const th=ph=>ph?`<img src="${ph}">`:'<div class="ph">مفيش صورة</div>';
-  bs.forEach(b=>{const dd0=(pc.dresses||[]).find(x=>x.id===b.dressId)||{};out.push(`<div class="dc" style="cursor:pointer" onclick="bdet('${b.id}')">${th(dd0.photo)}<div><b>${esc(b.dressId)}</b> · ${esc(b.name||'')}<div class="mut">حجز · خروج ${fd(b.out)} · رجوع ${fd(b.ret)}</div></div></div>`)});
+  bs.forEach(b=>{const dd0=(pc.dresses||[]).find(x=>x.id===b.dressId)||{};out.push(`<div class="dc" style="cursor:pointer" onclick="bdet('${b.id}')">${th(dd0.photo)}<div><b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> · ${esc(b.name||'')}<div class="mut">حجز · خروج ${fd(b.out)} · رجوع ${fd(b.ret)}</div></div></div>`)});
   ds.forEach(d=>out.push(`<div class="dc" style="cursor:pointer" onclick="ddet('${d.id}')">${th(d.photo)}<div><b>${esc(d.id)}</b><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div></div></div>`));
   lo.forEach(d=>out.push(`<div class="dc" style="cursor:pointer" onclick="ddet('${d.uid}')"><div><b>${esc(lbl(d))}</b><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div></div></div>`));
   box.innerHTML=out.join('')||'<div class="mut" style="margin:10px 0">مفيش نتائج</div>';
@@ -311,7 +313,7 @@ function facBody(pc,can){const wo=pc.wo||[],S=pc.steps||{};
   const dmap={};(pc.dresses||[]).forEach(d=>dmap[d.id]=d);
   return `<h3>🏭 شغل المصنع (${wo.length})</h3>`+(wo.map(b=>{const m=b.m||{},c=S[b.id]||{};const dd0=dmap[b.dressId]||{};
     const ph0=dd0.photo?`<img src="${dd0.photo}" style="width:110px;height:140px;object-fit:cover;border-radius:10px;flex:none" onclick="viewImg(this.src)">`:'<div style="width:110px;height:140px;border-radius:10px;background:#e6edf7;color:#8898aa;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none">مفيش صورة</div>';
-    return `<div class="dc" style="display:block"><div style="display:flex;gap:10px;align-items:flex-start">${ph0}<div style="flex:1"><b>${esc(b.dressId)}</b> <span class="mut">حجز ${esc(b.id)}</span> ${c.fdone?'<span style="background:#2d7d4f;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px">✔ خلّص</span>':''}
+    return `<div class="dc" style="display:block"><div style="display:flex;gap:10px;align-items:flex-start">${ph0}<div style="flex:1"><b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> <span class="mut">حجز ${esc(b.id)}</span> ${c.fdone?'<span style="background:#2d7d4f;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px">✔ خلّص</span>':''}
     <div>${esc([b.desc,b.type,b.color].filter(Boolean).join(' - '))}</div><div class="mut">العميلة: ${esc(b.name||'')} · خروج ${fd(b.out)}${b.body?' · بدي: '+esc(b.body):''}</div></div></div>
     <table style="width:100%;font-size:14px;text-align:center;border-collapse:collapse"><tr><td>صدر</td><td>وسط</td><td>كتف</td><td>دوران كم</td><td>طول كم</td></tr><tr style="font-weight:bold"><td>${esc(m.c||'-')}</td><td>${esc(m.w||'-')}</td><td>${esc(m.s||'-')}</td><td>${esc(m.r||'-')}</td><td>${esc(m.l||'-')}</td></tr></table>
     ${b.notes?`<div style="background:#fff3cd;border-radius:8px;padding:6px 8px;margin-top:4px">تعديلات: ${esc(b.notes)}</div>`:''}
@@ -325,7 +327,7 @@ function girl(){window._scr='girl';autoSync();const pc=meta.pc;
   const me=pc.me||{},del=me.del||[];
   const tb=(k,l)=>`<button class="btn ${gT===k?'':'w'}" style="flex:1;padding:12px 2px;font-size:17px" onclick="gT='${k}';girl()">${l}</button>`;
   let body='';
-  if(gT==='del'){body=`<h3>تسليماتي الجاية (${del.length})</h3>`+(del.map(b=>`<div class="dc" style="display:block"><b>${esc(b.dressId)}</b> <span class="mut">حجز ${esc(b.id)}</span> ${b.sale?'<span style="background:#555;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px">بيع</span>':''}
+  if(gT==='del'){body=`<h3>تسليماتي الجاية (${del.length})</h3>`+(del.map(b=>`<div class="dc" style="display:block"><b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> <span class="mut">حجز ${esc(b.id)}</span> ${b.sale?'<span style="background:#555;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px">بيع</span>':''}
     <div>${esc([b.desc,b.type,b.color].filter(Boolean).join(' - '))}</div><div><b>${esc(b.name)}</b> ${b.phone?`<a href="tel:${esc(b.phone)}" style="direction:ltr;display:inline-block">${esc(b.phone)}</a>`:''}</div>
     <div class="mut">تسليم ${fd(b.out)}${b.ret?' · رجوع '+fd(b.ret):''}${b.body?' · بدي: '+esc(b.body):''}</div><div>الباقي على العميلة: <b>${b.rem}</b></div>${b.notes?`<div style="background:#fff3cd;border-radius:8px;padding:6px 8px;margin-top:4px">${esc(b.notes)}</div>`:''}</div>`).join('')||'<div class="mut">مفيش تسليمات جاية</div>')}
   else if(gT==='pay'){body=me.has?`<h3>سلفي والباقي - ${esc(me.month||'')}</h3><div class="dc" style="display:block;font-size:20px"><div>الأساسي: <b>${me.base}</b></div><div>العمولة: <b>${me.comm}</b></div><div>السلف: <b>${me.adv}</b></div><hr><div>الباقي من مرتبي: <b style="color:#2d7d4f;font-size:26px">${me.rem}</b></div></div>`:'<div class="warn">مفيش مرتب مسجل ليكي لسه. كلّمي صاحب المحل.</div>'}
@@ -358,11 +360,11 @@ function store(){window._scr='store';
   const at=pc.at?new Date(pc.at):null,age=at?Math.floor((Date.now()-at)/864e5):0;
   const al=[];
   dbl.forEach(([d,A,B])=>al.push(['#b3261e','⚠ محجوز مرتين وفيه قطعة واحدة',`<b>${esc(d.id)}</b> - ${esc(A.name)} (${fd(A.out)} إلى ${fd(A.ret)}) و ${esc(B.name)} (${fd(B.out)} إلى ${fd(B.ret)})`]));
-  late.forEach(b=>al.push(['#c0392b','⏰ متأخر '+b.late+' يوم',`<b>${esc(b.dressId)}</b> عند ${esc(b.name)}، كان لازم يرجع ${fd(b.ret)}`]));
+  late.forEach(b=>al.push(['#c0392b','⏰ متأخر '+b.late+' يوم',`<b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> عند ${esc(b.name)}، كان لازم يرجع ${fd(b.ret)}`]));
   sold.forEach(d=>al.push(['#555','🏷 اتباع',`<b>${esc(d.id)}</b> - ${esc([d.desc,d.type].filter(Boolean).join(' - '))}، اتشال من الإيجار`]));
   const tOut=act.filter(b=>b.st==='booked'&&b.out===t),tRet=act.filter(b=>b.st==='out'&&b.ret===t);
-  tOut.forEach(b=>al.push(['#d4a24c','📤 خروج النهارده',`<b>${esc(b.dressId)}</b> - ${esc(b.name)}`]));
-  tRet.forEach(b=>al.push(['#2d7d4f','📥 راجع النهارده',`<b>${esc(b.dressId)}</b> - ${esc(b.name)}`]));
+  tOut.forEach(b=>al.push(['#d4a24c','📤 خروج النهارده',`<b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> - ${esc(b.name)}`]));
+  tRet.forEach(b=>al.push(['#2d7d4f','📥 راجع النهارده',`<b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> - ${esc(b.name)}`]));
   const btn=(k,l)=>`<button class="btn ${stF===k?'':'w'}" style="flex:1;padding:12px 2px;font-size:17px" onclick="stF='${k}';store()">${l}</button>`;const canFac=meta.role!=='store';
   let body='';
   if(stF==='out'){
@@ -471,7 +473,7 @@ function bk(){window._scr='bk';
   const m=(t,x)=>!bkQ||t.includes(bkQ);
   const dtxt=d=>d?[d.id,d.old,d.desc,d.type,d.color].join(' '):'';
   const btxt=b=>[b.name,b.phone,b.dressId,b.id,dtxt(ds[b.dressId])].join(' ');
-  const fb=(b,tag,col)=>{const d=ds[b.dressId]||{};return `<div class="dc" onclick="bdet('${b.id}')" style="cursor:pointer">${d.photo?`<img src="${d.photo}" onclick="event.stopPropagation();viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}<div><b>${esc(b.dressId)}</b> <span style="background:${col};color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold">${tag}${b.late?' - متأخر '+b.late+' يوم':''}</span><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div><div><b>${esc(b.name)}</b></div>${b.phone?`<div><a href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a></div>`:''}<div class="mut">${b.st==='out'?'خروج':'هتخرج'}: ${fd(b.out)} · ${b.st==='out'?'رجوع':'هترجع'}: ${fd(b.ret)}</div><div class="mut">حجز ${esc(b.id)}${b.rem?' · باقي: '+b.rem:''}</div></div></div>`};
+  const fb=(b,tag,col)=>{const d=ds[b.dressId]||{};return `<div class="dc" onclick="bdet('${b.id}')" style="cursor:pointer">${d.photo?`<img src="${d.photo}" onclick="event.stopPropagation();viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}<div><b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> <span style="background:${col};color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold">${tag}${b.late?' - متأخر '+b.late+' يوم':''}</span><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div><div><b>${esc(b.name)}</b></div>${b.phone?`<div><a href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a></div>`:''}<div class="mut">${b.st==='out'?'خروج':'هتخرج'}: ${fd(b.out)} · ${b.st==='out'?'رجوع':'هترجع'}: ${fd(b.ret)}</div><div class="mut">حجز ${esc(b.id)}${b.rem?' · باقي: '+b.rem:''}</div></div></div>`};
   const fi=d=>{const nx=bkd.find(b=>b.dressId===d.id);return `<div class="dc" onclick="ddet('${d.id}')" style="cursor:pointer">${d.photo?`<img src="${d.photo}" onclick="event.stopPropagation();viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}<div><b>${esc(d.id)}</b> <span style="background:#2d7d4f;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold">جوه المحل</span><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div>${nx?`<div class="mut">محجوز جاي: ${esc(nx.name)} من ${fd(nx.out)}</div>`:''}</div></div>`};
   let rows;
   if(bkQ){rows=out.filter(b=>m(btxt(b))).map(b=>fb(b,'بره','#c0392b')).concat(bkd.filter(b=>m(btxt(b))).map(b=>fb(b,'محجوز','#d4a24c'))).concat(inn.filter(d=>m(dtxt(d))).map(fi))}
@@ -694,7 +696,7 @@ function sched(){window._scr='sched';
   const ds={};((meta.pc&&meta.pc.dresses)||[]).forEach(d=>ds[d.id]=d);
   const rows=list.map(b=>{const d=ds[b.dressId]||{};return `<div class="dc" style="display:block">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <div style="flex:1"><b>${esc(b.name)}</b><div class="mut">${esc(b.dressId)} · ${esc([d.desc,d.type,d.color].filter(Boolean).join(' '))}</div></div>
+      <div style="flex:1"><b>${esc(b.name)}</b><div class="mut">${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''} · ${esc([d.desc,d.type,d.color].filter(Boolean).join(' '))}</div></div>
       <input type="time" value="${esc(meta.slots[b.id])}" style="width:150px;font-size:19px" onchange="slotSet('${esc(b.id)}',this.value)">
     </div>
     <div style="display:flex;gap:8px;margin-top:8px">
