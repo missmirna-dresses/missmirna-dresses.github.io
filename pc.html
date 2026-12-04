@@ -2142,7 +2142,7 @@ function bkStatus(){
   if(BK.st==='err')return `<span style="color:#b00">خطأ: ${esc(BK.err)}</span> <button class="btn sm" onclick="bkPick()">اختيار مجلد تاني</button>`;
   return '<span class="mut">غير مفعّل</span>';
 }
-VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 55</span></h2>
+VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 56</span></h2>
  <div class="row" style="margin-bottom:10px"><button class="btn g" onclick="printGuide()">🖨 دليل التشغيل (صفحة واحدة للطباعة)</button></div>${pwCard()}
  <div class="card"><h3 style="margin-top:0">نسخة احتياطية</h3><p>البيانات محفوظة على هذا الجهاز وفي هذا المتصفح فقط. اعمل نسخة كل يوم أو كل أسبوع واحفظها على فلاشة أو جوجل درايف. آخر نسخة: <b>${S.lastBackup?dd(S.lastBackup):'لم تُعمل'}</b></p>
  <button class="btn g xl" onclick="doBackup()">💾 حفظ نسخة احتياطية</button>
@@ -2227,13 +2227,13 @@ function upsertDress(x,res){
 async function importMobileDress(x,dev,res){
   let d=x.uid&&S.dresses.find(e=>e.uid===x.uid);
   if(!d&&x.code){const e=dressById(x.code);if(e&&!e.uid){d=e;e.uid=x.uid||uid()}}
-  const fields=['old','desc','type','color','rent','sale','notes','qty'];
+  const fields=['old','desc','type','color','rent','sale','notes','qty','cost'];
   if(d){
     if(x.mod&&d.imod===x.mod){res.same++;return d}
     fields.forEach(k=>{if(x[k]!==undefined&&x[k]!=='')d[k]=x[k]});
     if(x.mod)d.imod=x.mod;res.upd++;return d;
   }
-  d={id:'',uid:x.uid||uid(),old:x.old||'',desc:x.desc||'',type:x.type||'',color:x.color||'',rent:x.rent||'',sale:x.sale||'',notes:x.notes||'',qty:Math.max(1,parseInt(x.qty)||1),imod:x.mod||'',by:dev||''};
+  d={id:'',uid:x.uid||uid(),old:x.old||'',desc:x.desc||'',type:x.type||'',color:x.color||'',rent:x.rent||'',sale:x.sale||'',notes:x.notes||'',qty:Math.max(1,parseInt(x.qty)||1),cost:Number(x.cost)||0,imod:x.mod||'',by:dev||''};
   const want=(x.code||'').trim();
   if(want&&/^\d+$/.test(want)&&!dressById(want)){d.id=want;const n=parseInt(want,10);if(n>S.cnt.d)S.cnt.d=n;res.add++}
   else{
@@ -2360,4 +2360,4 @@ boot();
 <button class="fab" title="الرئيسية" onclick="go('home')">⌂</button>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-                              </html>
+     </html>
