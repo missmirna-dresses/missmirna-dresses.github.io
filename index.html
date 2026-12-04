@@ -123,7 +123,10 @@ async function demoStart(){if(meta.demo)return;if(!confirm('تشغيل وضع ا
   meta.demoBak={sync:meta.sync,role:meta.role,uname:meta.uname,pc:meta.pc,q:meta.q,name:meta.name,locked:meta.locked,hadName:'name'in meta};
   meta.demo={steps:{},notes:[],n:0,pre:D.map(d=>d.uid)};
   DEMO.owner.data.dresses.concat([]).forEach(()=>0);
-  [['D-001','فستان زفاف','أبيض','ذيل طويل'],['D-002','فستان سواريه','وردي','باربي'],['D-003','فستان مرميت','أبيض','مرميت'],['D-004','فستان خطوبة','أزرق','ستان'],['D-005','فستان سهرة','أسود','كريب'],['D-006','فستان زفاف','عاجي','دانتيل']].forEach((x,i)=>D.push({uid:'demo-'+i,code:x[0],old:'',desc:x[1],color:x[2],type:x[3],qty:1,rent:'',sale:'',notes:'',mod:'1'}));
+  [['D-001','فستان زفاف ساتان بحمالات','أوف وايت','باربي'],['D-002','فستان سواريه دانتيل','وردي','مرميت'],['D-003','فستان مرميت شيفون','أبيض','تواوك'],['D-004','فستان خطوبة كريب','أزرق','جوميه'],['D-005','فستان سهرة مطرز','أسود','باربي'],['D-006','فستان زفاف عاجي','عاجي','دانتيل'],['D-007','فستان سواريه تول','روز جولد','تواوك'],['D-008','فستان زفاف حرير','أبيض','باربي'],['D-009','فستان خطوبة ساتان','شامبانيا','مرميت'],['D-010','فستان سهرة مخمل','نبيتي','جوميه'],['D-011','فستان زفاف أورجانزا','أوف وايت','مرميت'],['D-012','فستان سواريه دانتيل','لبني','تواوك']].forEach((x,i)=>D.push({uid:'demo-'+i,code:x[0],old:'',desc:x[1],color:x[2],type:x[3],qty:1,rent:'',sale:'',notes:'',mod:'1'}));
+  D.push({uid:'demo-nc1',code:'',old:'',desc:'فستان من غير كود (تجريبي)',color:'أوف وايت',type:'باربي',qty:1,rent:'',sale:'',notes:'',mod:'1'});
+  D.push({uid:'demo-nc2',code:'',old:'',desc:'فستان تاني من غير كود (تجريبي)',color:'عاجي',type:'مرميت',qty:1,rent:'',sale:'',notes:'',mod:'1'});
+  D.push({uid:'demo-dup',code:'D-003',old:'',desc:'نسخة بكود مكرر (تجريبي)',color:'بيج',type:'تواوك',qty:1,rent:'',sale:'',notes:'',mod:'1'});
   meta.name=meta.name||'تجربة';await persist();demoGo('owner')}
 async function demoClear(){if(!confirm('مسح التجربة ورجوع بياناتك الحقيقية زي ما كانت؟'))return;const ds=meta.demo;if(!ds)return;
   for(let i=D.length-1;i>=0;i--)if(!ds.pre.includes(D[i].uid))D.splice(i,1);
