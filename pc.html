@@ -166,6 +166,7 @@ table.ptab th{background:#eee;font-weight:bold}
 table.ptab tr{break-inside:avoid;page-break-inside:avoid}
 table.ptab thead{display:table-header-group}
 table.ptab tfoot{display:table-row-group}
+@media print{.noprint{display:none!important}}
 </style>
 </head>
 <body>
@@ -1151,6 +1152,22 @@ function iqTable(list){
   list.forEach(b=>{h+=`<tr><td>${esc(b.id)}</td><td>${typeName(b.type)}</td><td>${esc(effDress(b))}</td><td>${esc(b.name)}</td><td dir="ltr">${esc(b.phone||'')}</td><td>${dd(b.out)}</td><td>${b.type==='rent'?dd(b.ret):'-'}</td><td>${fmt(totalOf(b))}</td><td>${fmt(paidOf(b))}</td><td><b>${fmt(remOf(b))}</b></td></tr>`});
   return h+'</tbody></table>';
 }
+function dressHistoryHTML(code){
+  const n=x=>String(x==null?'':x).replace(/[^\d]/g,'').replace(/^0+/,'');
+  const d=S.dresses.find(x=>n(x.id)===n(code));
+  if(!d)return `<div class="card" style="background:#fff3cd">مفيش فستان بالكود ده.</div>`;
+  const list=S.bookings.filter(b=>b.dressId===d.id).sort((a,b)=>a.out<b.out?1:-1);
+  const cur=list.find(b=>b.type==='rent'&&b.handed&&!b.returned);
+  const nxt=list.filter(b=>b.type==='rent'&&!b.returned&&b.out>=today()).sort((a,b)=>a.out<b.out?-1:1)[0];
+  const state=cur?`<b style="color:#b3261e">بره المحل عند ${esc(cur.name)}</b> (خروج ${dd(cur.out)} · المفروض ترجع ${dd(rEnd(cur))})`
+    :nxt?`<b style="color:#d4a24c">محجوز لـ ${esc(nxt.name)}</b> (خروج ${dd(nxt.out)})`
+    :`<b style="color:#2e7d4f">جوه المحل — متاح</b>`;
+  let h=`<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between;align-items:center"><div><h3 style="margin:0">سجل الفستان ${esc(d.id)}</h3><div class="mut">${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))} · الحالة دلوقتي: ${state}</div></div>${PH[d.id]?`<img src="${PH[d.id]}" style="width:64px;height:80px;object-fit:cover;border-radius:8px">`:''}</div>`;
+  h+=`<div class="mut" style="margin:6px 0">خرج ${list.filter(b=>b.type==='rent').length} مرة · إجمالي الحجوزات ${list.length}</div>`;
+  h+=list.length?`<div style="overflow:auto"><table><tr><th>الحجز</th><th>الخروج</th><th>العودة</th><th>العميلة</th><th>التليفون</th><th>الحالة</th><th>الباقي</th></tr>${list.map(b=>`<tr style="cursor:pointer" onclick="draft=null;go('new',{edit:'${b.id}',fresh:true})"><td>${esc(b.id)}</td><td>${dd(b.out)}</td><td>${b.type==='rent'?dd(rEnd(b)):'(بيع)'}</td><td>${esc(b.name)}</td><td dir="ltr">${esc(b.phone||'')}</td><td>${b.returned?'<b style="color:#2e7d4f">رجع</b>':(b.handed?'<b style="color:#b3261e">بره</b>':'<b style="color:#d4a24c">محجوز</b>')}</td><td>${fmt(remOf(b))}</td></tr>`).join('')}</table></div>`
+    :'<div class="mut">الفستان ده مخرجش قبل كده.</div>';
+  return h+'</div>';
+}
 function iqPrint(k){
   const {list,r,q,dq}=iqList(k);
   if(!list.length)return msgBox('مفيش نتايج في الفترة دي.','error');
@@ -1168,6 +1185,7 @@ VIEWS.inq=()=>{
    <div style="width:240px"><label style="margin:0 0 2px">بحث</label><input id="iqq" placeholder="اسم / تليفون / كود فستان / رقم حجز" value="${esc(q)}" oninput="iqSearch(this.value)"></div>
    <div style="width:150px"><label style="margin:0 0 2px">رقم الفستان</label><input id="iqd" inputmode="numeric" placeholder="مثلاً 3" value="${esc((arg&&arg.dq)||'')}" oninput="iqDress(this.value)"></div>
    <button class="btn y" onclick="iqDress($('#iqd')?$('#iqd').value:'')">🔎 بحث برقم الفستان</button>${(arg&&arg.dq)?`<button class="btn w" onclick="iqDressClear()">✖ إلغاء بحث الفستان (${esc(arg.dq)})</button>`:''}</div>`;
+  if(dq)h+=dressHistoryHTML(dq);
   INQS.forEach(x=>{
     const {list}=iqList(x.k);
     h+=`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><div><h3 style="margin:0">${x.title} (${list.length})</h3><div class="mut" style="font-size:13px">${x.hint}</div></div><button class="btn g" onclick="iqPrint('${x.k}')">🖨 طباعة</button></div><div style="overflow:auto">${iqTable(list)}</div></div>`;
@@ -1449,11 +1467,29 @@ function woCard(b,one){const d=dressById(b.dressId)||{},m=b.m||{},rt=b.type==='r
 function woTitle(){return `<h2 class="phdr">${esc(S.settings.shop)} - أمر شغل للمصنع</h2>`}
 function printOneWO(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;printHTML(woTitle()+woCard(b,true))}
 let storeR=null;
+let storeType='all',storeSort='date',storePrep='all';
+const prepOf=b=>((S.cycle||{})[b.id]||{}).prep||null;
+const prepNote=b=>((S.prepNote||{})[b.id]||'');
+function prepSet(id,on){S.cycle=S.cycle||{};const c=S.cycle[id]=S.cycle[id]||{};if(on)c.prep={at:new Date().toISOString(),who:(S.user&&S.user.name)||'المحل'};else delete c.prep;save();render()}
+function prepNoteSet(id,v){S.prepNote=S.prepNote||{};const t=String(v||'').trim();if(t)S.prepNote[id]=t;else delete S.prepNote[id];save();if(SY&&SY().on)syncPush(true)}
 function storeRange(){if(!storeR)storeR={from:today(),to:addDays(today(),5)};return storeR}
+function storeQuick(k){const t=today();
+  if(k==='today')storeR={from:t,to:t};
+  else if(k==='tomorrow'){const x=addDays(t,1);storeR={from:x,to:x}}
+  else if(k==='week')storeR={from:t,to:addDays(t,7)};
+  else storeR={from:t,to:addDays(t,5)};
+  render()}
 function storeRows(){
   const R=storeRange(),f=R.from,e=R.to;
   const inR=b=>b.type==='sale'?(b.out>=f&&b.out<=e):(!b.returned&&b.out<=e&&rEnd(b)>=f);
-  return S.bookings.filter(inR).sort((a,b)=>a.out<b.out?-1:a.out>b.out?1:0).map(b=>{
+  let pick=S.bookings.filter(inR);
+  if(storeType!=='all')pick=pick.filter(b=>b.type===storeType);
+  if(storePrep==='ready')pick=pick.filter(b=>!!prepOf(b));
+  if(storePrep==='todo')pick=pick.filter(b=>!prepOf(b));
+  if(storePrep==='piece')pick=pick.filter(b=>{const q=qtyOf(b.dressId);const at=S.bookings.filter(x=>x.dressId===b.dressId&&x.out<=b.out&&b.out<=ivEnd(x,true)).length;return at>q});
+  if(storePrep==='out')pick=pick.filter(b=>!b.returned&&b.out<=today());
+  pick.sort((a,b)=>storeSort==='dress'?String(a.dressId).localeCompare(String(b.dressId)):storeSort==='name'?String(a.name).localeCompare(String(b.name)):(a.out<b.out?-1:a.out>b.out?1:0));
+  return pick.map(b=>{
     const d=dressById(b.dressId)||{},q=qtyOf(b.dressId);
     const others=S.bookings.filter(x=>x.dressId===b.dressId&&x.id!==b.id);
     const s1=b.out,e1=ivEnd(b);
@@ -1465,15 +1501,33 @@ function storeRows(){
 const ovTxt=r=>r.ovl.map(x=>`${x.id} ${x.name} (${dd(x.out)}${x.type==='rent'?' - '+dd(rEnd(x)):' بيع'})`).join('، ');
 function storeHTML(){
   const R=storeRange(),rows=storeRows();
-  return `<table class="wo" style="width:100%;font-size:12px"><tr><th>الحجز</th><th>العميلة</th><th>الموبايل</th><th>الفستان</th><th>عدد القطع</th><th>الفترة</th><th>موجود؟</th><th>خارج في نفس الفترة؟</th><th>البائعة</th></tr>
-  ${rows.map(r=>{const b=r.b;return `<tr style="${r.present?'':'background:#fde8e6'}"><td>${b.id}</td><td>${esc(b.name)}</td><td dir="ltr">${esc(b.phone||'')}</td><td><b>${esc(r.d.id||b.dressId)}</b>${r.d.old?' ('+esc(r.d.old)+')':''}<br>${esc(r.d.type||'')} ${esc(r.d.desc||'')}</td><td>${r.q}</td><td>${dd(b.out)}${b.type==='rent'?'<br>إلى '+dd(rEnd(b)):'<br>(بيع)'}</td><td><b style="color:${r.present?'#2e7d4f':'#b3261e'}">${r.present?'✔ موجود':'✘ مش موجود'}</b></td><td>${r.ovl.length?'<b style="color:#b3261e">نعم</b><br>'+esc(ovTxt(r)):'لا'}</td><td>${esc(b.girl||'')}</td></tr>`}).join('')||'<tr><td colspan="9">مفيش حجوزات في الفترة دي</td></tr>'}</table>`;
+  return `<table class="wo" style="width:100%;font-size:12px"><tr><th>الحجز</th><th>العميلة</th><th>الموبايل</th><th>الفستان</th><th>عدد القطع</th><th>الفترة</th><th>جاهز؟</th><th>موجود؟</th><th>خارج في نفس الفترة؟</th><th>تعليق (بديل/موديل شبيه)</th><th>البائعة</th></tr>
+  ${rows.map(r=>{const b=r.b;return `<tr style="${r.present?'':'background:#fde8e6'}"><td>${b.id}</td><td>${esc(b.name)}</td><td dir="ltr">${esc(b.phone||'')}</td><td><b>${esc(r.d.id||b.dressId)}</b>${r.d.old?' ('+esc(r.d.old)+')':''}<br>${esc(r.d.type||'')} ${esc(r.d.desc||'')}</td><td>${r.q}</td><td>${dd(b.out)}${b.type==='rent'?'<br>إلى '+dd(rEnd(b)):'<br>(بيع)'}</td><td><b style="color:${prepOf(b)?'#2e7d4f':'#b3261e'}">${prepOf(b)?'✔ جهز':'لسه'}</b><button class="btn sm w noprint" style="margin-top:2px" onclick="prepSet('${b.id}',${prepOf(b)?0:1})">تغيير</button></td><td><b style="color:${r.present?'#2e7d4f':'#b3261e'}">${r.present?'✔ موجود':'✘ محتاج قطعة'}</b></td><td>${r.ovl.length?'<b style="color:#b3261e">نعم</b><br>'+esc(ovTxt(r)):'لا'}</td><td><input value="${esc(prepNote(b))}" placeholder="مثلاً: هنخرج بدالها موديل شبيه" style="min-width:200px" onchange="prepNoteSet('${b.id}',this.value)"></td><td>${esc(b.girl||'')}</td></tr>`}).join('')||'<tr><td colspan="11">مفيش حجوزات في الفترة دي</td></tr>'}</table>`;
 }
 function storeText(){const R=storeRange(),rows=storeRows();let h=`${S.settings.shop} - تجهيز المخزن من ${dd(R.from)} إلى ${dd(R.to)}\n`;
   rows.forEach(r=>{const b=r.b;h+=`\n${b.id} | ${b.name}${b.phone?' ('+b.phone+')':''} | فستان ${r.d.id||b.dressId}${r.d.type?' '+r.d.type:''}${r.d.desc?' '+r.d.desc:''} | عدد القطع ${r.q} | ${dd(b.out)}${b.type==='rent'?' إلى '+dd(rEnd(b)):' (بيع)'}\n${r.present?'موجود ✔':'مش موجود ✘'} | ${r.ovl.length?'خارج في نفس الفترة: '+ovTxt(r):'مفيش حد تاني في الفترة'}${b.girl?' | البائعة: '+b.girl:''}\n`});
   if(!rows.length)h+='\nمفيش حجوزات في الفترة دي';return h}
-VIEWS.store=()=>{const R=storeRange();return `<h2>تجهيز المخزن</h2><div class="mut" style="margin-bottom:8px">اختار الفترة، وهيطلع كل حجز فيها: مين العميلة، الفستان، عدد القطع، هل موجود، وهل خارج لحجز تاني في نفس الفترة.</div>
+VIEWS.store=()=>{const R=storeRange(),n=storeRows().length;return `<h2>تجهيز المخزن</h2><div class="mut" style="margin-bottom:8px">اختار الفترة (مثلاً بكرة عشان تحضّر شغل اليوم اللي بعده)، وهيطلع كل حجز فيها بتاريته: مين العميلة، الفستان، عدد القطع، هل موجود، وهل خارج لحجز تاني في نفس الفترة.</div>
   <div class="row" style="align-items:end"><div class="f"><label>من</label><input class="dt" id="st_f" inputmode="numeric" placeholder="31/12/2026" value="${ddv(R.from)}" oninput="dtAuto(this)" onblur="dtFix(this)" onchange="storeSet()"></div><div class="f"><label>إلى</label><input class="dt" id="st_t" inputmode="numeric" placeholder="31/12/2026" value="${ddv(R.to)}" oninput="dtAuto(this)" onblur="dtFix(this)" onchange="storeSet()"></div></div>
-  <div style="overflow:auto;margin-top:10px" id="st_tab">${storeHTML()}</div>${waBar('store')}`};
+  <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0">
+   <button class="btn w sm" onclick="storeQuick('today')">النهاردة</button>
+   <button class="btn w sm" onclick="storeQuick('tomorrow')">بكرة</button>
+   <button class="btn w sm" onclick="storeQuick('week')">الأسبوع الجاي</button>
+   <button class="btn w sm" onclick="storeQuick('clear')">مسح الفلتر</button>
+   <button class="btn ${storePrep==='all'?'':'w'} sm" onclick="storePrep='all';render()">الكل</button>
+   <button class="btn ${storePrep==='ready'?'g':'w'} sm" onclick="storePrep='ready';render()">جهز خلاص</button>
+   <button class="btn ${storePrep==='todo'?'y':'w'} sm" onclick="storePrep='todo';render()">لسه متجهزش</button>
+   <button class="btn ${storePrep==='piece'?'r':'w'} sm" onclick="storePrep='piece';render()">محتاج قطعة</button>
+   <button class="btn ${storePrep==='out'?'':'w'} sm" onclick="storePrep='out';render()">بره المحل</button>
+   <select style="width:150px" onchange="storeType=this.value;render()"><option value="all" ${storeType==='all'?'selected':''}>كل الأنواع</option><option value="rent" ${storeType==='rent'?'selected':''}>إيجار</option><option value="sale" ${storeType==='sale'?'selected':''}>بيع</option></select>
+   <select style="width:170px" onchange="storeSort=this.value;render()"><option value="date" ${storeSort==='date'?'selected':''}>ترتيب: التاريخ</option><option value="dress" ${storeSort==='dress'?'selected':''}>ترتيب: كود الفستان</option><option value="name" ${storeSort==='name'?'selected':''}>ترتيب: اسم العميلة</option></select>
+   <button class="btn g sm" onclick="printStore()">🖨 طباعة</button>
+   <div class="stat">عدد الحجوزات: <b>${n}</b></div>
+  </div>
+  <div class="row" style="align-items:end;gap:6px;margin-bottom:8px"><div class="f" style="width:160px"><label>سجل فستان برقمه</label><input id="st_dq" inputmode="numeric" placeholder="مثلاً 3" onkeydown="if(event.key==='Enter')storeDressLook()"></div><button class="btn y sm" onclick="storeDressLook()">اعرض السجل</button></div>
+  <div id="st_hist"></div>
+  <div style="overflow:auto;margin-top:6px" id="st_tab">${storeHTML()}</div>${waBar('store')}`};
+function storeDressLook(){const v=($('#st_dq')||{}).value||'';const box=$('#st_hist');if(!box)return;if(!String(v).trim()){box.innerHTML='';return}box.innerHTML=dressHistoryHTML(v)}
 function storeSet(){const f=dISO($('#st_f').value),t=dISO($('#st_t').value);if(!f||!t)return;if(t<f)return msgBox('تاريخ النهاية قبل البداية');storeR={from:f,to:t};$('#st_tab').innerHTML=storeHTML()}
 function printStore(){const R=storeRange();printHTML(`<h2 class="phdr">${esc(S.settings.shop)} - تجهيز المخزن</h2><div style="text-align:center;margin-bottom:3mm">من ${dd(R.from)} إلى ${dd(R.to)}</div>`+storeHTML())}
 const woHead=()=>`<tr><th>الحجز</th><th>الفستان</th><th>النوع</th><th>اللون</th><th>العميلة</th><th>البائعة</th><th>الخروج</th><th>بدي</th><th>الصدر</th><th>الوسط</th><th>الكتف</th><th>دوران الكم</th><th>طول الكم</th><th>تعديلات</th><th></th></tr>`;
@@ -2097,4 +2151,4 @@ boot();
 <button class="fab" title="الرئيسية" onclick="go('home')">⌂</button>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-</html>
+ </html>
