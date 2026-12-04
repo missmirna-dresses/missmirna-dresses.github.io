@@ -274,6 +274,7 @@ const paidOf=b=>(b.payments||[]).reduce((s,p)=>s+num(p.a),0);
 const bodyPrice=b=>b.body&&b.body.on?num(b.body.price):0;
 const addonSum=b=>(b&&b.addons?b.addons:[]).reduce((s,x)=>s+num(x.a),0);
 const totalOf=b=>num(b.price)+bodyPrice(b)+addonSum(b);
+const adjOf=b=>(b&&b.addons&&b.addons[0])||{};
 const remOf=b=>totalOf(b)-paidOf(b);
 const commDay=b=>b.handed?(typeof b.handed==='string'?b.handed:(b.out||b.created||'')):'';
 const commAmt=b=>b.girl?num(S.settings.comm)+(b.body&&b.body.on?num(S.settings.commBody):0):0;
@@ -881,11 +882,6 @@ VIEWS.new=()=>{
     <div class="f"><label>${b.id?'المدفوع حتى الآن':'عربون'}</label><input id="n_paid" type="number" value="${b.id?paidOf(b):esc(b.paidNow)}" ${b.id?'disabled':''} oninput="sums()">${b.id?'<div class="mut">للتعديل استخدم "دفعة" من دفتر الخروج</div>':''}</div>
     <div class="f"><label>طريقة الدفع</label><select id="n_pm" ${b.id?'disabled':''}>${PMS.map(m=>`<option ${m===b.pm?'selected':''}>${m}</option>`).join('')}</select></div>
     <div class="f"><label>الباقي</label><input id="n_rem" readonly style="background:#f3e6ea;font-weight:bold"></div></div>
-    <div style="grid-column:1/-1;border:1px dashed #1B7A6E;border-radius:10px;padding:8px 10px;margin:2px 0">
-     <label style="font-size:15px">إضافات على الحجز (اختياري) — بتتضاف على الإجمالي وبتطلع في الإيصال</label>
-     <div id="ad_rows">${(b.addons||[]).map((x,i)=>`<div class="row" style="gap:8px;margin:6px 0;align-items:center"><input placeholder="البيان (مثلاً: تعديل مقاس / طرحة)" value="${esc(x.n||'')}" oninput="adSet(${i},'n',this.value)" style="flex:1"><input type="number" placeholder="المبلغ" value="${esc(x.a==null?'':x.a)}" oninput="adSet(${i},'a',this.value)" style="width:130px"><button class="btn sm r" onclick="adDel(${i})">حذف</button></div>`).join('')}</div>
-     <button class="btn w" onclick="adAdd()">+ إضافة</button>
-    </div>
     <div class="f"><label>تأمين (اختياري)</label><input id="n_dep" type="number" value="${esc(b.deposit)}"></div>
     <div class="f"><label>نوع التقفيلة</label><select id="n_clos"><option value="">-- اختر --</option>${(S.settings.closures||[]).map(c=>`<option ${c===b.closure?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
     <div class="f"><label>البنت (المبيعات) <span style="color:#b3261e">*</span></label>
@@ -903,6 +899,8 @@ VIEWS.new=()=>{
    <div class="grid">
      <div class="f"><label>التعديل المطلوب</label><select id="m_alt"><option value="">بدون تعديل</option>${['تضييق الفستان','توسيع','تضييق الكم'].map(a=>`<option ${b.m.alt===a?'selected':''}>${a}</option>`).join('')}</select></div>
      <div class="f"><label>المقاس (جنب التعديل)</label><input id="m_altsize" value="${esc(b.m.altSize||'')}" placeholder="مثلاً 38 أو 5 سم"></div>
+     <div class="f"><label>قيمة التعديل (إضافة على سعر الفستان)</label><input id="m_adj" type="number" value="${esc(adjOf(b).a==null?'':adjOf(b).a)}" oninput="adjSet('a',this.value)" placeholder="مثلاً 150"></div>
+     <div class="f"><label>بيان التعديل (يطلع في الإيصال)</label><input id="m_adjn" value="${esc(adjOf(b).n||'')}" oninput="adjSet('n',this.value)" placeholder="مثلاً: تضييق الوسط"></div>
    </div>
    <details style="margin:4px 0 6px"><summary class="mut" style="cursor:pointer">مقاسات إضافية (اختياري)</summary>
    <div class="grid" style="margin-top:6px"><div class="f"><label>الصدر</label><input id="m_c" value="${esc(b.m.c)}"></div><div class="f"><label>الوسط</label><input id="m_w" value="${esc(b.m.w)}"></div><div class="f"><label>الكتف</label><input id="m_s" value="${esc(b.m.s)}"></div><div class="f"><label>دوران الكم</label><input id="m_r" value="${esc(b.m.r)}"></div><div class="f"><label>طول الكم</label><input id="m_l" value="${esc(b.m.l)}"></div></div>
@@ -981,6 +979,7 @@ async function girlPick(el){
   if(![...el.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=v;el.insertBefore(o,el.lastElementChild)}
   el.value=v;
 }
+function adjSet(k,v){draft=draft||{};draft.addons=draft.addons||[];draft.addons[0]=draft.addons[0]||{n:'',a:''};draft.addons[0][k]=v;sums()}
 function adAdd(){readDraft();draft.addons=draft.addons||[];draft.addons.push({n:'',a:''});render()}
 function adDel(i){readDraft();if(draft.addons)draft.addons.splice(i,1);render()}
 function adSet(i,k,v){if(!draft.addons)draft.addons=[];draft.addons[i]=draft.addons[i]||{n:'',a:''};draft.addons[i][k]=v;sums()}
@@ -1102,12 +1101,12 @@ function printTableOf(title,list,flt){
   let h=`<div class="phd2"><div class="phinfo"><div class="phshop">${esc(st.shop)}</div><div class="phaddr">${esc(st.address)} · ${esc(st.phone)}</div></div><div class="phlogo">${st.logo?`<img src="${st.logo}">`:''}</div></div>`;
   h+=`<h2 class="phdr" style="font-size:17px;margin:0 0 1mm">${esc(title)} — ${list.length} حجز</h2>`;
   h+=`<div style="font-size:11px;color:#333;margin-bottom:2mm">الفلتر: ${esc((flt||[]).join(' · '))} · تاريخ الطباعة: ${dd(today())}</div>`;
-  h+=`<table class="ptab"><thead><tr><th>الحجز</th><th>النوع</th><th>الفستان</th><th>العميلة</th><th>التليفون</th><th>الخروج</th><th>العودة</th><th>الإجمالي</th><th>المدفوع</th><th>الباقي</th></tr></thead><tbody>`;
+  h+=`<table class="ptab"><thead><tr><th>الحجز</th><th>النوع</th><th>الفستان</th><th>العميلة</th><th>التليفون</th><th>الخروج</th><th>العودة</th><th>التعديلات</th><th>الملاحظات</th></tr></thead><tbody>`;
+  const adjTxt=b=>[((b.m||{}).alt||''),((b.m||{}).altSize||''),adjOf(b).n||''].filter(Boolean).join(' - ');
   list.forEach(b=>{
-    h+=`<tr><td>${esc(b.id)}</td><td>${typeName(b.type)}${b.body&&b.body.on?' + بدي':''}</td><td>${esc(effDress(b))}</td><td>${esc(b.name)}</td><td dir="ltr">${esc(b.phone||'')}${b.phone2?' / '+esc(b.phone2):''}</td><td>${dd(b.out)}</td><td>${b.type==='rent'?dd(b.ret):'-'}</td><td>${fmt(totalOf(b))}</td><td>${fmt(paidOf(b))}</td><td><b>${fmt(remOf(b))}</b></td></tr>`;
+    h+=`<tr><td>${esc(b.id)}</td><td>${typeName(b.type)}${b.body&&b.body.on?' + بدي':''}</td><td>${esc(effDress(b))}</td><td>${esc(b.name)}</td><td dir="ltr">${esc(b.phone||'')}${b.phone2?' / '+esc(b.phone2):''}</td><td>${dd(b.out)}</td><td>${b.type==='rent'?dd(b.ret):'-'}</td><td>${esc(adjTxt(b)||'-')}</td><td>${esc(b.notes||'-')}</td></tr>`;
   });
-  const tot=list.reduce((o,b)=>({t:o.t+totalOf(b),p:o.p+paidOf(b),r:o.r+remOf(b)}),{t:0,p:0,r:0});
-  h+=`</tbody><tfoot><tr><td colspan="7"><b>الإجمالي (${list.length})</b></td><td><b>${fmt(tot.t)}</b></td><td><b>${fmt(tot.p)}</b></td><td><b>${fmt(tot.r)}</b></td></tr></tfoot></table>`;
+  h+=`</tbody></table>`;
   printHTML(h);
 }
 /* ===== الاستعلامات: كل استعلام بيضيف سطر في INQS بس ===== */
@@ -2075,4 +2074,4 @@ boot();
 <button class="fab" title="الرئيسية" onclick="go('home')">⌂</button>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-                                                                                                                                                 </html>
+ </html>
