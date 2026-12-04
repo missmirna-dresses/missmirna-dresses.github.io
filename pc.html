@@ -223,12 +223,14 @@ const typeName=t=>t==='sale'?'بيع':'إيجار';
 const rEnd=b=>b.type==='sale'?b.out:(b.ret||b.out);
 const qtyOf=id=>{const d=dressById(id);return Math.max(1,parseInt(d&&d.qty)||1)};
 const ivEnd=(b,late)=>{if(b.type==='sale')return '9999-12-31';let e=addDays(rEnd(b),num(S.settings.gap));if(late&&!b.returned&&e<today())e=today();return e};
+const effDress=b=>(b&&b.outDress)||(b&&b.dressId)||'';
+const subTag=b=>(b&&b.outDress&&b.outDress!==b.dressId)?('خرج بدله عن '+b.dressId):'';
 function dressStatus(id){
-  const q=qtyOf(id);if(q>1){const t=today(),bs=S.bookings.filter(b=>b.dressId===id);
+  const q=qtyOf(id);if(q>1){const t=today(),bs=S.bookings.filter(b=>effDress(b)===id);
     const sold=bs.filter(b=>b.type==='sale'&&b.out<=t).length,out=bs.filter(b=>b.type==='rent'&&!b.returned&&b.out<=t).length,av=q-sold-out;
     if(av<=0)return sold>=q?['مباع','t-sold']:['كله عند العميلات','t-out'];
     return ['متاح '+av+' من '+q,'t-ok']}
-  const t=today();const bs=S.bookings.filter(b=>b.dressId===id);
+  const t=today();const bs=S.bookings.filter(b=>effDress(b)===id);
   if(bs.some(b=>b.type==='sale'&&b.out<=t))return['مباع','t-sold'];
   if(bs.some(b=>b.type==='sale'))return['محجوز (بيع)','t-book'];
   if(bs.some(b=>b.type==='rent'&&!b.returned&&b.handed&&b.out<=t))return['عند العميلة','t-out'];
@@ -245,7 +247,7 @@ function overlap(a,b){
 function computeAlerts(list){
   list=list||S.bookings;const out=[];const t=today();
   const gr=(S.settings&&S.settings.lateGrace!=null)?Math.max(0,num(S.settings.lateGrace)):3;
-  const by={};list.forEach(b=>{(by[b.dressId]=by[b.dressId]||[]).push(b)});
+  const by={};list.forEach(b=>{const k=effDress(b);(by[k]=by[k]||[]).push(b)});
   for(const id in by){const arr=by[id];const q=qtyOf(id);
     if(q>1){const seen={};arr.forEach(x=>{const t=x.out;const C=arr.filter(y=>y.out<=t&&t<=ivEnd(y));if(C.length>q){const k=C.map(y=>y.id).sort().join(',');if(seen[k])return;seen[k]=1;out.push({k:'conflict',lvl:'r',ids:C.map(y=>y.id),text:`الفستان ${id} عدد قطعه ${q} لكن فيه ${C.length} حجوزات في نفس الوقت: ${C.map(y=>y.id).join('، ')}`})}});continue}
     for(let i=0;i<arr.length;i++)for(let j=i+1;j<arr.length;j++){const a=arr[i],b=arr[j];
@@ -267,7 +269,7 @@ const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 function nextBookingId(){S.cnt.b++;return 'B-'+pad(S.cnt.b,4)}
 
 /* ===== التنقل ===== */
-const NAV=[['home','الرئيسية'],['new','+ حجز جديد'],['search','🔍 بحث'],['bookings','الحجوزات'],['dresses','الفساتين'],['today','خروج وعودة'],['ledger','اليومية'],['alerts','التنبيهات'],['factory','أمر المصنع'],['store','تجهيز المخزن'],['cycle','🔄 دورة الفساتين'],['reqs','✏ طلبات التعديل'],['users','👥 المستخدمين والأكواد'],['mobsend','📲 إرسال للموبايل'],['expenses','المصروفات'],['salaries','المرتبات والسلف'],['faccounts','حسابات المصانع'],['rent','إيجار المحل'],['reports','التقارير'],['settings','الإعدادات والنسخ الاحتياطي']];
+const NAV=[['home','الرئيسية'],['new','+ حجز جديد'],['search','🔍 بحث'],['bookings','الحجوزات'],['dresses','الفساتين'],['today','خروج وعودة'],['ledger','اليومية'],['alerts','التنبيهات'],['factory','أمر المصنع'],['store','تجهيز المخزن'],['cycle','🔄 دورة الفساتين'],['reqs','✏ طلبات التعديل'],['users','👥 المستخدمين والأكواد'],['mobsend','📲 إرسال للموبايل'],['expenses','المصروفات'],['salaries','المرتبات والسلف'],['faccounts','حسابات المصانع'],['reports','التقارير'],['settings','الإعدادات والنسخ الاحتياطي']];
 const NAVG=[
  ['التشغيل اليومي',[['home','الرئيسية'],['new','+ حجز جديد'],['bookings','الحجوزات'],['today','خروج وعودة'],['alerts','التنبيهات'],['dresses','الفساتين'],['search','🔍 بحث'],['oldrec','🧾 إيصال قديم']]],
  ['المخزن والمصنع',[['factory','أمر المصنع'],['store','تجهيز المخزن'],['cycle','🔄 دورة الفساتين'],['reqs','✏ طلبات التعديل']]],
@@ -283,7 +285,16 @@ function go(r,a,noPush){route=r;arg=a===undefined?null:a;
 window.addEventListener('popstate',e=>{const st=e.state||{};route=st.r||(location.hash||'#home').slice(1)||'home';arg=st.a===undefined?null:st.a;render();window.scrollTo(0,0)});
 function topBar(){const T={home:'الرئيسية',new:'حجز جديد',bookings:'الحجوزات',dresses:'الفساتين',today:'خروج وعودة',ledger:'اليومية',alerts:'التنبيهات',factory:'أمر المصنع',store:'تجهيز المخزن',cycle:'دورة الفساتين',reqs:'طلبات التعديل',users:'المستخدمين والأكواد',mobsend:'إرسال للموبايل',expenses:'المصروفات',salaries:'المرتبات والسلف',faccounts:'حسابات المصانع',rent:'إيجار المحل',reports:'التقارير',settings:'الإعدادات والنسخ الاحتياطي',receipt:'الإيصال',search:'بحث',oldrec:'إيصال قديم'};
  return `<div class="top"><div><b>${T[route]||''}</b><div class="sub">${esc(S.settings.shop)} · ${dd(today())} · ${dayName(today())}</div></div><div style="display:flex;gap:8px"><button class="back" onclick="go('home')">🏠 الرئيسية</button><button class="back" onclick="history.back()">رجوع ›</button></div></div>`}
+function migrateRent(){
+  S.settings=S.settings||{};const cats=S.settings.cats=S.settings.cats||[];
+  if(!cats.includes('إيجار المحل'))cats.push('إيجار المحل');
+  if(S.settings.rentMoved)return;
+  const rs=S.rent||[];
+  rs.forEach(r=>{S.expenses.push({id:'xr'+r.id,d:r.d||((r.m||monthOf(today()))+'-01'),n:r.n||('إيجار المحل '+(r.m||'')),c:'إيجار المحل',a:num(r.a)})});
+  S.settings.rentMoved=true;save();
+}
 function render(){
+  migrateRent();
   const n=computeAlerts().filter(a=>a.lvl==='r').length;
   $('#side').innerHTML=`<h1>${esc(S.settings.shop)}</h1>`+NAVG.map((g,gi)=>{
     const open=navOpen[gi]||g[1].some(it=>it[0]===route);
@@ -313,6 +324,7 @@ function mobBuild(oo){
   const bs=S.bookings.filter(b=>b.type==='rent'&&!b.returned).map(b=>{
     const out=!!b.handed&&b.out<=t;const e=rEnd(b);
     const x={id:b.id,dressId:b.dressId,name:b.name||'',out:b.out,ret:b.ret||b.out,st:out?'out':'booked',late:out&&e<t?diffDays(e,t):0};
+    if(b.outDress&&b.outDress!==b.dressId)x.outDress=b.outDress;
     if(o.phones)x.phone=b.phone||'';if(o.money)x.rem=Math.max(0,remOf(b));return x});
   return {app:'miss-mirna-bookings',v:1,at:new Date().toISOString(),shop:S.settings.shop,opts:o,dresses:ds,bookings:bs};
 }
@@ -676,6 +688,9 @@ VIEWS.new=()=>{
      <select id="n_dress" onchange="dressPicked()"><option value="">اختر الفستان...</option>${S.dresses.map(d=>`<option value="${d.id||('nc:'+d.uid)}" ${(b.dressId&&d.id===b.dressId)?'selected':''} ${d.id?'':'disabled'}>${d.id?d.id+' - '+esc(d.desc)+' - '+esc(d.color)+' ('+dressStatus(d.id)[0]+')':'بدون كود — كوّده الأول ('+esc(d.desc)+')'}</option>`).join('')}</select>
      <div class="mut" id="n_dqres" style="margin-top:3px"></div>
      <div id="n_dprev" style="margin-top:6px">${b.dressId?(PH[b.dressId]?`<img src="${PH[b.dressId]}" style="height:130px;border-radius:10px;object-fit:cover">`:'<span class="mut">مفيش صورة</span>'):''}</div></div>
+    <div class="f"><label>الفستان اللي خرج فعلاً (لو خرج بدله)</label>
+     <select id="n_outdress"><option value="">نفس الفستان المحجوز${b.dressId?' ('+esc(b.dressId)+')':''}</option>${S.dresses.filter(d=>d.id&&d.id!==b.dressId).map(d=>`<option value="${d.id}" ${b.outDress===d.id?'selected':''}>${d.id} - ${esc(d.desc)} ${esc(d.color)}</option>`).join('')}</select>
+     ${b.outDress&&b.outDress!==b.dressId?`<div class="mut" style="color:#B3261E">${esc(subTag(b))} — الحجز لسه مسجل بكود ${esc(b.dressId)}</div>`:''}</div>
     <div class="f"><label>اسم العميلة</label><input id="n_name" value="${esc(b.name)}" oninput="chk()"></div>
     <div class="f"><label>التليفون <span style="color:#b3261e">*</span></label><input id="n_phone" value="${esc(b.phone)}"></div>
     <div class="f"><label>${b.type==='sale'?'تاريخ التسليم':'تاريخ الخروج'}</label><input id="n_out" class="dt" inputmode="numeric" placeholder="31/12/2026" value="${ddv(b.out)}" oninput="dtAuto(this)" onblur="dtFix(this)" onchange="datesChanged('out')"></div>
@@ -732,6 +747,7 @@ function readDraft(){
   b.ret=b.type==='rent'?dISO(g('n_ret')):'';b.price=g('n_price');b.deposit=g('n_dep');if(!b.id)b.paidNow=g('n_paid');b.girl=g('n_girl');b.closure=g('n_clos');if(!b.id)b.pm=g('n_pm')||'كاش';
   b.body={on:$('#n_body').checked,price:g('n_bprice'),arrived:$('#n_barrived')?$('#n_barrived').checked:false};
   b.m={c:g('m_c'),w:g('m_w'),s:g('m_s'),r:g('m_r'),l:g('m_l'),alt:($('#m_alt')?$('#m_alt').value:''),altSize:($('#m_altsize')?$('#m_altsize').value:'')};b.notes=g('n_notes');
+  b.outDress=g('n_outdress')||'';
   if(!b.id){b.odate=dISO(g('n_odate'));b.onum=g('n_onum');b.oold=!!($('#n_oold')&&$('#n_oold').checked)}
 }
 function sums(){
@@ -792,7 +808,7 @@ function saveBooking(){
 function bookingTable(list){
   return `<table><tr><th>الحجز</th><th>النوع</th><th>الفستان</th><th>العميلة</th><th>التليفون</th><th>الخروج</th><th>العودة</th><th>الإجمالي</th><th>المدفوع</th><th>الباقي</th><th></th></tr>`+
   list.map(b=>{const r=remOf(b);const bad=computeAlerts().some(a=>a.lvl==='r'&&a.ids.includes(b.id));
-    return `<tr class="${bad?'warn':''}"><td>${b.id}</td><td>${typeName(b.type)}${b.body&&b.body.on?' + بدي':''}</td><td>${b.dressId}</td><td>${esc(b.name)}</td><td>${esc(b.phone)}</td><td>${dd(b.out)}</td><td>${b.type==='rent'?dd(b.ret)+(b.returned?' ✔':''):'-'}</td><td>${fmt(totalOf(b))}</td><td>${fmt(paidOf(b))}</td><td style="color:${r>0?'#b3261e':'#2e7d4f'};font-weight:bold">${fmt(r)}</td>
+    return `<tr class="${bad?'warn':''}"><td>${b.id}</td><td>${typeName(b.type)}${b.body&&b.body.on?' + بدي':''}</td><td>${effDress(b)}${subTag(b)?'<div class="mut">'+esc(subTag(b))+'</div>':''}</td><td>${esc(b.name)}</td><td>${esc(b.phone)}</td><td>${dd(b.out)}</td><td>${b.type==='rent'?dd(b.ret)+(b.returned?' ✔':''):'-'}</td><td>${fmt(totalOf(b))}</td><td>${fmt(paidOf(b))}</td><td style="color:${r>0?'#b3261e':'#2e7d4f'};font-weight:bold">${fmt(r)}</td>
     <td style="white-space:nowrap"><button class="btn sm" onclick="go('receipt',{id:'${b.id}'})">إيصال</button><button class="btn sm w" onclick="draft=null;go('new',{edit:'${b.id}',fresh:true})">تعديل</button><button class="btn sm w" onclick="editBody('${b.id}')">${b.body&&b.body.on?'سعر البدي':'+ بدي'}</button>${!b.handed&&!b.returned?`<button class="btn sm g" onclick="handover('${b.id}')">تسليم واستلام الباقي</button>`:''}${b.type==='rent'&&!b.returned&&b.handed?`<button class="btn sm g" onclick="markRet('${b.id}')">رجع</button>`:''}${b.body&&b.body.on&&!b.body.arrived?`<button class="btn sm g" onclick="markBody('${b.id}')">البدي وصل</button>`:''}<button class="btn sm r" onclick="delBooking('${b.id}')">حذف</button></td></tr>`}).join('')+'</table>';
 }
 VIEWS.bookings=()=>{
@@ -842,7 +858,7 @@ function receiptHTML(b,lab){
   <p class="shop">${esc(s.shop)}</p><div class="addr">${esc(s.address)}<br>${esc(s.phone)}</div>
   <div class="ttl">${sale?'إيصال بيع':'إيصال حجز'} <span style="font-size:14px;font-weight:normal">رقم الإيصال: ${b.id.replace(/\D/g,'')}</span></div>
   <div class="info"><span>الاسم : ${esc(b.name)}</span><span>تحرير في : ${dd(b.created||today())}</span>${b.girl?`<span>البائعة : ${esc(b.girl)}</span>`:''}</div>
-  <div class="info"><span>رقم الفستان : ${esc(b.dressId)}</span><span>النوع : ${esc(d.type||'-')}</span><span>اللون : ${esc(d.color||'')}</span>${(b.payments||[]).length?`<span>الدفع : ${[...new Set(b.payments.map(pmOf))].join('، ')}</span>`:''}</div>
+  <div class="info"><span>رقم الفستان : ${esc(effDress(b))}</span><span>النوع : ${esc(d.type||'-')}</span><span>اللون : ${esc(d.color||'')}</span>${(b.payments||[]).length?`<span>الدفع : ${[...new Set(b.payments.map(pmOf))].join('، ')}</span>`:''}</div>
   <table style="width:100%;margin-top:4px"><tr><th>بيان</th><th>السعر</th><th>المدفوع</th><th>الباقي</th><th>الاستلام</th><th>ملاحظات</th></tr>
   <tr><td>فستان (${typeName(b.type)})</td><td>${fmt(num(b.price))}</td><td>${fmt(paidOf(b))}</td><td>${fmt(remOf(b))}</td><td>${sale?'تسليم: ':'خروج: '}${dd(b.out)}</td><td rowspan="${b.body&&b.body.on?2:1}">${esc(b.notes)}</td></tr>
   ${b.body&&b.body.on?`<tr><td>بدي</td><td>${fmt(num(b.body.price))}</td><td></td><td></td><td>${b.ret?'عودة: '+dd(b.ret):''}</td></tr>`:''}
@@ -855,7 +871,7 @@ function receiptHTML(b,lab){
   <div class="info"><span>رقم التليفون : ${esc(b.phone)}</span></div>
   <p>اتفق الطرف الاول السيد: ${esc(b.name)}</p>
   <p>مع الطرف الثاني صاحب المحل : ${esc(s.shop)}</p>
-  <p>علي ان يقوم الطرف الثاني ب${sale?'بيع':'ايجار'} فستان : ${esc(b.dressId)}${sale?'':'   لمدة '+days+' يوم'} للطرف الاول بمبلغ : ${fmt(num(b.price))}</p>
+  <p>علي ان يقوم الطرف الثاني ب${sale?'بيع':'ايجار'} فستان : ${esc(effDress(b))}${sale?'':'   لمدة '+days+' يوم'} للطرف الاول بمبلغ : ${fmt(num(b.price))}</p>
   <p>وذلك بالشروط التاليه</p>
   ${terms.map(t=>`<p>${esc(t)}</p>`).join('')}
   <hr>
@@ -921,7 +937,7 @@ function todayRow(b,kind,t){const rem=remOf(b);
   const acts=(!b.handed&&!b.returned&&b.out<=t?`<button class="btn sm g" onclick="handover('${b.id}')">تسليم</button>`:'')
    +(b.type==='rent'&&!b.returned&&b.handed&&rEnd(b)<=t?`<button class="btn sm g" onclick="markRet('${b.id}')">تم الرجوع</button>`:'')
    +`<button class="btn sm w" onclick="go('receipt',{id:'${b.id}'})">إيصال</button>`;
-  return `<tr><td>${dd(b.out)}</td><td>${kind}</td><td><b>${b.dressId||'-'}</b></td><td>${esc(b.name)}</td><td>${esc(b.phone)}</td><td>${b.type==='rent'?dd(rEnd(b)):'-'}</td><td>${fmt(totalOf(b))}</td><td style="color:${rem>0?'#B3261E':'#2E7D32'}">${fmt(rem)}</td><td>${st}</td><td style="white-space:nowrap">${acts}</td></tr>`}
+  return `<tr><td>${dd(b.out)}</td><td>${kind}</td><td><b>${effDress(b)||'-'}</b>${subTag(b)?'<div class="mut">'+esc(subTag(b))+'</div>':''}</td><td>${esc(b.name)}</td><td>${esc(b.phone)}</td><td>${b.type==='rent'?dd(rEnd(b)):'-'}</td><td>${fmt(totalOf(b))}</td><td style="color:${rem>0?'#B3261E':'#2E7D32'}">${fmt(rem)}</td><td>${st}</td><td style="white-space:nowrap">${acts}</td></tr>`}
 VIEWS.today=()=>{
   const t=today();
   const head=`<tr><th>التاريخ</th><th>الحركة</th><th>الكود</th><th>العميلة</th><th>التليفون</th><th>الرجوع</th><th>الإجمالي</th><th>الباقي</th><th>الحالة</th><th></th></tr>`;
@@ -1024,7 +1040,7 @@ VIEWS.alerts=()=>{const al=computeAlerts();
   const rows=al.map(a=>{const[lb,col]=ALERTK[a.k]||['تنبيه','#C77700'];const b=bk(a.ids[0]);
     const dt=b.type==='rent'&&b.ret?b.ret:(b.out||'');
     return `<tr><td><span style="background:${col};color:#fff;border-radius:6px;padding:2px 9px;font-size:12px;white-space:nowrap">${lb}</span></td>
-     <td><b>${esc(b.dressId||'-')}</b></td>
+     <td><b>${esc(effDress(b)||'-')}</b>${subTag(b)?'<div class="mut">'+esc(subTag(b))+'</div>':''}</td>
      <td>${esc(a.text)}</td>
      <td style="white-space:nowrap">${dt?dd(dt):'-'}</td>
      <td>${a.lvl==='r'?'<b style="color:#B3261E">عاجل</b>':'تنبيه'}</td>
@@ -1097,10 +1113,11 @@ VIEWS.expenses=()=>{
   <div class="f"><label>التاريخ</label><input id="e_d" class="dt" inputmode="numeric" placeholder="31/12/2026" value="${ddv(today())}" oninput="dtAuto(this)" onblur="dtFix(this)"></div>
   <div class="f"><label>البيان</label><input id="e_n"></div>
   <div class="f"><label>الفئة</label><select id="e_c">${S.settings.cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
-  <div class="f"><label>المبلغ</label><input id="e_a" type="number"></div></div><button class="btn g" onclick="addExp()">+ إضافة</button></div>
+  <div class="f"><label>المبلغ</label><input id="e_a" type="number"></div></div><button class="btn g" onclick="addExp()">+ إضافة</button> <button class="btn y" onclick="rentQuick()">+ إيجار المحل</button></div>
   <div class="row" style="margin:8px 0"><div><label>الشهر</label><input type="month" value="${m}" onchange="go('expenses',{m:this.value})"></div><div class="stat" style="margin-right:20px">الإجمالي: ${fmt(sum)}</div></div>
   <table><tr><th>التاريخ</th><th>البيان</th><th>الفئة</th><th>المبلغ</th><th></th></tr>${list.map(e=>`<tr><td>${dd(e.d)}</td><td>${esc(e.n)}</td><td>${esc(e.c)}</td><td>${fmt(num(e.a))}</td><td><button class="btn sm r" onclick="delItem('expenses','${e.id}')">حذف</button></td></tr>`).join('')}</table>`;
 };
+function rentQuick(){const c=$('#e_c');if(c)c.value='إيجار المحل';const n=$('#e_n');if(n&&!n.value)n.value='إيجار المحل شهر '+monthOf(today());$('#e_a').focus()}
 function addExp(){const a=num($('#e_a').value);if(a<=0)return alert('اكتب المبلغ');S.expenses.push({id:'x'+Date.now(),d:dISO($('#e_d').value)||today(),n:$('#e_n').value,c:$('#e_c').value,a});save();render()}
 function delItem(k,id){if(!confirm('حذف؟'))return;S[k]=S[k].filter(x=>x.id!==id);save();render()}
 VIEWS.rent=()=>{
@@ -1156,7 +1173,7 @@ VIEWS.reportsSum=()=>{
   const rents=bk.filter(b=>b.type==='rent').length,sales=bk.filter(b=>b.type==='sale').length,bodies=bk.filter(b=>b.body&&b.body.on).length;
   const exp=S.expenses.filter(e=>inP(e.d));const expT=exp.reduce((s,e)=>s+num(e.a),0);
   const byCat={};exp.forEach(e=>byCat[e.c]=(byCat[e.c]||0)+num(e.a));
-  const rentT=S.rent.filter(r=>inP(r.m+'-01')).reduce((s,r)=>s+num(r.a),0);
+  const rentT=0;
   const fe=S.fentries.filter(e=>inP(e.d));const fDue=fe.reduce((s,e)=>s+num(e.due),0),fPaid=fe.reduce((s,e)=>s+num(e.paid),0);
   const comm=S.bookings.filter(b=>b.handed&&inP(commDay(b))).reduce((s,b)=>s+commOf(b),0);
   let base=0;if(mode==='m')base=S.staff.reduce((s,x)=>s+num(x.base),0);else{const ms=new Set();S.bookings.concat(S.expenses.map(e=>({created:e.d}))).forEach(b=>{const k=monthOf(b.created||b.d);if(k.startsWith(y))ms.add(k)});base=S.staff.reduce((s,x)=>s+num(x.base),0)*ms.size}
@@ -1176,7 +1193,7 @@ VIEWS.reportsSum=()=>{
 const REP_TABS=[['dash','لوحة المتابعة'],['sum','ملخص وربح'],['dress','تقرير الفستان'],['cal','تقويم الفستان'],['wa','رسائل العميلات'],['comm','عمولة البنات'],['top','أكتر فساتين حجزًا']];
 /* إحصائيات الفستان: مرات الخروج، آخر خروج، الإيراد الفعلي */
 function dressStats(id){
-  const bs=S.bookings.filter(b=>b.dressId===id);
+  const bs=S.bookings.filter(b=>effDress(b)===id);
   const outs=bs.filter(b=>b.type==='rent'&&b.handed&&!b.old);
   let last='';outs.forEach(b=>{if(String(b.out||'')>last)last=String(b.out||'')});
   let rev=0;bs.forEach(b=>(b.payments||[]).forEach(p=>{rev+=num(p.a)}));
@@ -1237,7 +1254,7 @@ function dtFix(el){
 }
 function dressDay(id,ds){ // حالة يوم لفستان
   const q=qtyOf(id),t=today(),g=num(S.settings.gap);let n=0,gap=0;const who=[];
-  S.bookings.filter(b=>b.dressId===id).forEach(b=>{
+  S.bookings.filter(b=>effDress(b)===id).forEach(b=>{
     if(b.type==='sale'){if(ds>=b.out){n++;who.push(b.name)}return}
     let e=rEnd(b);if(!b.returned&&e<t)e=t;if(b.returned&&b.retDate)e=b.retDate>e?b.retDate:e;
     if(ds>=b.out&&ds<=e){n++;who.push(b.name)}
@@ -1270,7 +1287,7 @@ function monthStats(m){
   const pays=[];S.bookings.forEach(b=>(b.payments||[]).forEach(p=>{if(inP(p.d))pays.push(p)}));
   const rev=pays.reduce((x,p)=>x+num(p.a),0);const by={};pays.forEach(p=>{const k=pmOf(p);by[k]=(by[k]||0)+num(p.a)});
   const exp=S.expenses.filter(e=>inP(e.d));const expT=exp.reduce((x,e)=>x+num(e.a),0);const cat={};exp.forEach(e=>cat[e.c||'أخرى']=(cat[e.c||'أخرى']||0)+num(e.a));
-  const rentT=S.rent.filter(r=>inP(r.m+'-01')).reduce((x,r)=>x+num(r.a),0);
+  const rentT=0;
   const fDue=S.fentries.filter(e=>inP(e.d)).reduce((x,e)=>x+num(e.due),0);
   const bk=S.bookings.filter(b=>inP(b.created||b.out));const comm=S.bookings.filter(b=>b.handed&&inP(commDay(b))).reduce((x,b)=>x+commOf(b),0);
   const base=S.staff.reduce((x,y)=>x+num(y.base),0);
