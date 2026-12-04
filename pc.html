@@ -864,9 +864,9 @@ VIEWS.takwid=()=>{
 };
 VIEWS.dresses=()=>{
   const q=(arg&&arg.q)||'';
-  const list=S.dresses.filter(d=>!q||(d.id+' '+(d.old||'')+' '+d.desc+' '+d.color+' '+(d.type||'')).includes(q));
+  const list=S.dresses.filter(d=>codeHit(d.id,q));
   return `<h2>الفساتين (${S.dresses.length})</h2>
-  <div class="row" style="margin-bottom:12px"><div style="flex:1;max-width:340px"><input id="dq" placeholder="بحث برقم الفستان أو الوصف أو النوع أو اللون" value="${esc(q)}" oninput="go2dq()"></div>
+  <div class="row" style="margin-bottom:12px"><div style="flex:1;max-width:340px"><input id="dq" placeholder="بحث بكود الفستان" value="${esc(q)}" oninput="go2dq()"></div>
   <button class="btn y" onclick="go('dform',{id:null})">+ فستان جديد</button><button class="btn g" onclick="printCatalog()">📄 كتالوج PDF</button></div>
   <div class="dgrid">${list.map(d=>{const[s,c]=dressStatus(d.id);return `<div class="dc" onclick="go('dress',{id:'${d.id}'})"><div class="ph">${PH[d.id]?`<img src="${PH[d.id]}">`:'بدون صورة'}</div><div class="in"><b>${d.id}</b> <span class="tag ${c}">${s}</span>${d.old?`<div class="mut">الكود القديم: ${esc(d.old)}</div>`:''}${d.type?`<div><span class="tag" style="background:#7a3d55">${esc(d.type)}</span></div>`:''}<div class="mut">${esc(d.color)}</div></div></div>`}).join('')||'<div class="card">لسه مفيش فساتين. اضغط "فستان جديد".</div>'}</div>`;
 };
@@ -1110,12 +1110,13 @@ function bookingTable(list){
 }
 function codeDigits(x){return String(x==null?'':x).replace(/[^0-9]/g,'')}
 function qIsCode(q){return /^\d{1,6}$/.test(String(q||'').trim())}
+const codeKey=v=>String(v==null?'':v).replace(/[^\d]/g,'').replace(/^0+/,'');
+const codeHit=(id,q)=>{const k=codeKey(q);if(!k)return true;const c=codeKey(id);return c===k||(k.length<4&&c.startsWith(k))};
 function bHit(b,q){
-  const parts=AR2EN(q).trim().split(/\s+/).filter(Boolean);
-  if(!parts.length)return true;
-  const d=dressById(b.dressId)||{};
-  const hay=AR2EN([b.id,b.name,b.phone||'',b.phone2||'',b.dressId||'',effDress(b)||'',d.desc||'',d.old||'',d.type||'',d.color||'',b.girl||''].join(' ')).toLowerCase();
-  return parts.every(p=>hay.includes(p));
+  const raw=String(q==null?'':q).trim();
+  if(!raw)return true;
+  if(!codeKey(raw))return false;
+  return codeHit(effDress(b)||b.dressId||'',q);
 }
 function bCodeHit(b,q){
   const qd=codeDigits(q),raw=String(q||'').trim().toLowerCase();
@@ -1150,11 +1151,10 @@ function bookingsFiltered(){
   return {list,q,f,dq};
 }
 function bDressHit(b,q){
-  const parts=AR2EN(q).trim().split(/\s+/).filter(Boolean);
-  if(!parts.length)return true;
-  const d=dressById(b.dressId)||{};
-  const hay=AR2EN([b.dressId||'',effDress(b)||'',d.desc||'',d.old||'',d.type||'',d.color||''].join(' ')).toLowerCase();
-  return parts.every(p=>hay.includes(p));
+  const raw=String(q==null?'':q).trim();
+  if(!raw)return true;
+  if(!codeKey(raw))return false;
+  return codeHit(effDress(b)||b.dressId||'',q);
 }
 function bSortKey(b,k){
   if(k==='dress')return String(effDress(b)||'');
@@ -1429,7 +1429,7 @@ VIEWS.receipt=()=>{const b=S.bookings.find(x=>x.id===arg.id);if(!b)return'<div c
     <button class="btn w xl" onclick="printOneWO('${b.id}')">📄 أمر شغل للمصنع</button>
   </div>${receiptHTML(b)}`};
 function catCard(d){return `<div class="cd"><div class="im">${PH[d.id]?`<img src="${PH[d.id]}">`:'بدون صورة'}</div><div class="tx"><div class="cd1">${esc(d.id)}</div><div>الكود القديم: ${esc(d.old||'-')}</div><div>النوع: ${esc(d.type||'-')} · اللون: ${esc(d.color||'-')}</div></div></div>`}
-function dressQ(q){return S.dresses.filter(d=>!q||(d.id+' '+(d.old||'')+' '+d.desc+' '+d.color+' '+(d.type||'')).includes(q))}
+function dressQ(q){return S.dresses.filter(d=>codeHit(d.id,q))}
 function printCatalog(){const q=(arg&&arg.q)||'';const L=dressQ(q);if(!L.length)return msgBox('مفيش فساتين');printHTML(`<h2 class="phdr">${esc(S.settings.shop)} - كتالوج الفساتين${q?' ('+esc(q)+')':''} - ${dd(today())}</h2><div class="cat">${L.map(catCard).join('')}</div>`)}
 function printOneDress(id,np){const d=dressById(id);if(!d)return;return printHTML(`<h2 class="phdr">${esc(S.settings.shop)}</h2><div class="cat one">${catCard(d)}</div>`,np)}
 function printReceipt2(id){printReceiptN(id,3)}
@@ -2098,12 +2098,12 @@ function repTop(){
   <div class="mut">مفيد تعرف إيه الفساتين اللي تشتري أو تصنع منها أكتر.</div>`;
 }
 const AR2EN=t=>String(t||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
-VIEWS.search=()=>`<h2>بحث سريع</h2><input id="gq" style="font-size:20px;padding:14px;max-width:640px" placeholder="اكتب اسم العميلة أو التليفون أو رقم الحجز أو رقم الفستان" value="${esc((arg&&arg.q)||'')}" oninput="gsearch()" autofocus><div id="gres" style="margin-top:14px">${gresHTML((arg&&arg.q)||'')}</div>`;
+VIEWS.search=()=>`<h2>بحث سريع</h2><input id="gq" style="font-size:20px;padding:14px;max-width:640px" placeholder="بحث بكود الفستان" value="${esc((arg&&arg.q)||'')}" oninput="gsearch()" autofocus><div id="gres" style="margin-top:14px">${gresHTML((arg&&arg.q)||'')}</div>`;
 function gresHTML(q){
   q=AR2EN(q).trim();if(!q)return'<div class="mut">اكتب أي جزء من الاسم أو التليفون أو رقم الفستان وهتظهر النتايج فورًا في دفتر الخروج والفساتين.</div>';
   const parts=q.split(/\s+/);const hit=t=>{t=AR2EN(t);return parts.every(p=>t.includes(p))};
   const B=bSearchSort(S.bookings.filter(b=>bHit(b,q)).slice().reverse(),q);
-  const D=S.dresses.filter(d=>hit([d.id,d.old,d.desc,d.color,d.type].join(' ')));
+  const D=S.dresses.filter(d=>codeHit(d.id,q));
   return `<h3>حجوزات (${B.length})</h3>${B.length?`<div style="overflow:auto">${bookingTable(B.slice(0,60))}</div>${B.length>60?'<div class="mut">أول 60 نتيجة، اكتب أكتر لتضييق البحث.</div>':''}`:'<div class="card">مفيش حجوزات مطابقة.</div>'}
   <h3>فساتين (${D.length})</h3>${D.length?D.slice(0,30).map(d=>`<button class="btn w" style="margin:3px" onclick="go('dresses',{q:'${esc(d.id)}'})">${esc(d.id)} ${esc(d.color||'')}</button>`).join(''):'<div class="card">مفيش فساتين مطابقة.</div>'}`;
 }
@@ -2142,7 +2142,7 @@ function bkStatus(){
   if(BK.st==='err')return `<span style="color:#b00">خطأ: ${esc(BK.err)}</span> <button class="btn sm" onclick="bkPick()">اختيار مجلد تاني</button>`;
   return '<span class="mut">غير مفعّل</span>';
 }
-VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 54</span></h2>
+VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 55</span></h2>
  <div class="row" style="margin-bottom:10px"><button class="btn g" onclick="printGuide()">🖨 دليل التشغيل (صفحة واحدة للطباعة)</button></div>${pwCard()}
  <div class="card"><h3 style="margin-top:0">نسخة احتياطية</h3><p>البيانات محفوظة على هذا الجهاز وفي هذا المتصفح فقط. اعمل نسخة كل يوم أو كل أسبوع واحفظها على فلاشة أو جوجل درايف. آخر نسخة: <b>${S.lastBackup?dd(S.lastBackup):'لم تُعمل'}</b></p>
  <button class="btn g xl" onclick="doBackup()">💾 حفظ نسخة احتياطية</button>
@@ -2360,4 +2360,4 @@ boot();
 <button class="fab" title="الرئيسية" onclick="go('home')">⌂</button>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
- </html>
+                              </html>
