@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<meta name="theme-color" content="#1f4e8c">
+<meta name="theme-color" content="#1B7A6E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -57,10 +57,39 @@ label{display:block;font-size:16px;color:#4a5f7a;margin:10px 0 3px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2d7d4f;color:#fff;padding:14px 20px;border-radius:14px;font-size:17px;font-weight:bold;z-index:10000;display:none;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;text-align:center}
 #toast.on{display:block}
 </style>
+<style id="pui">
+body{background:#F7F5EF;color:#241f1a;font-size:18px}
+header{background:#1B7A6E;border-radius:0 0 18px 18px}
+.btn{background:#1B7A6E;border-radius:14px;font-size:19px;padding:15px 16px}
+.btn.y{background:#C8A24A;color:#241f1a}.btn.w{background:#E7EFEC;color:#14554B}.btn.g{background:#2E7D4F}
+input,select,textarea{border:1.5px solid #DCD5C6;border-radius:12px;font-size:19px;background:#fff}
+label{color:#6b6152}
+.dc{background:#fff;border:1px solid #E9E3D6;border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:10px}
+.dc img,.dc .ph{width:74px;height:92px;border-radius:12px;background:#F1ECE1}
+.kp div{background:#fff;border:1px solid #E9E3D6;border-radius:16px}.kp b{color:#1B7A6E;font-size:26px}
+#hbar{background:#F7F5EF;box-shadow:none;border-bottom:1px solid #E9E3D6}
+#hbar button{background:#fff;border:1px solid #DCD5C6;color:#14554B}
+#hbar button.h{background:#1B7A6E;color:#fff;border-color:#1B7A6E}
+.ptiles{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+.ptile{background:#fff;border:1px solid #E9E3D6;border-radius:16px;padding:14px 12px;text-align:right;font-size:17px;font-weight:bold;color:#241f1a;box-shadow:0 1px 2px rgba(0,0,0,.04);display:flex;align-items:center;gap:12px}
+.ptile svg{flex:none;margin:0}
+.ptile b{display:block;font-size:22px;margin:0}
+.ptile:active{background:#EFF4F2}
+.prow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E9E3D6;border-radius:14px;padding:10px;margin:8px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.prow:active{background:#EFF4F2}
+.prow .pthumb{width:56px;height:70px;border-radius:10px;overflow:hidden;background:#F1ECE1;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:#a89e8c;text-align:center;line-height:1.2}
+.prow .pthumb img{width:100%;height:100%;object-fit:cover}
+.prow .pinfo{flex:1;min-width:0;font-size:16px;line-height:1.5}
+.prow .pchev{color:#b9b0a0;font-size:26px;flex:none}
+.ptag{background:#EFF4F2;color:#14554B;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold}
+body.vb .ptiles{grid-template-columns:1fr}
+body.vb .ptile{display:flex;align-items:center;gap:12px;text-align:right;padding:14px 12px;font-size:17px}
+body.vb .ptile b{font-size:22px;margin:0}
+</style>
 </head>
 <body>
-<header style="flex-wrap:wrap"><b><span style="display:inline-block;width:38px;height:38px;border-radius:50%;background:#fff;color:#1f4e8c;text-align:center;line-height:38px;margin-left:10px">👰</span>ميس ميرنا</b><span id="cnt"></span><div id="dmb" style="width:100%"></div></header>
-<div id="hbar"><button id="hbk" onclick="goBack()">‹ رجوع</button><button class="h" onclick="hub()">🏠 الرئيسية</button></div>
+<header style="flex-wrap:wrap"><b><span style="display:inline-block;width:36px;height:36px;border-radius:50%;background:#fff;color:#1B7A6E;text-align:center;line-height:36px;margin-left:10px;font-weight:bold;font-size:18px">م</span>ميس ميرنا</b><span id="cnt"></span><div id="dmb" style="width:100%"></div></header>
+<div id="hbar"><button id="hbk" onclick="goBack()">‹ رجوع</button><button class="h" onclick="hub()">الرئيسية</button></div>
 <div id="v"></div>
 <script>
 'use strict';
@@ -91,26 +120,47 @@ function home(){const r=meta.role;
   if(r==='girl')return girl();
   if(meta.home==='store'||location.hash==='#store')return store();
   hub()}
+const SV=(d,extra)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px;display:block;margin:0 auto 6px" ${extra||''}>${d}</svg>`;
+const ICO={
+ cal:SV('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>'),
+ dress:SV('<path d="M12 7.5a2.2 2.2 0 1 1 2.2-2.2"/><path d="M12 7.5v2"/><path d="M3.5 20.5L12 9.5l8.5 11z"/>'),
+ search:SV('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.3-4.3"/>'),
+ clock:SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/>'),
+ chart:SV('<path d="M4 20V10M10 20V5M16 20v-7M22 20H2"/>'),
+ store:SV('<path d="M4 9h16l-1.2 11H5.2z"/><path d="M8 9V6.5A4 4 0 0 1 16 6.5V9"/>'),
+ cam:SV('<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.3-2.2h4.4L15.5 7"/>','style="width:26px;height:26px;margin:0"')
+};
 function hub(){window._scr='hub';autoSync();
-  const X=stData(),t=today();let o=0,r=0,l=0,cards='';
+  const X=stData(),t=today();let o=0,r=0,l=0,rows='';
+  const pcD=id=>((meta.pc&&meta.pc.dresses)||[]).find(d=>d.id===id)||{};
+  const row=(b,tag,lab)=>`<div class="prow" onclick="bdet('${b.id}')"><div class="pthumb">${pcD(b.dressId).photo?`<img src="${pcD(b.dressId).photo}">`:'مفيش صورة'}</div><div class="pinfo"><b>${esc(effD(b))}</b> <span class="ptag">${tag}</span><div>${esc(b.name||'')}</div><div class="mut">${lab}</div></div><div class="pchev">‹</div></div>`;
   if(X){const act=X.act;const tOut=act.filter(b=>b.st==='booked'&&b.out===t),tRet=act.filter(b=>b.st==='out'&&b.ret===t);o=tOut.length;r=tRet.length;l=X.late.length;
-    const cc=(b,lab)=>`<div class="dc" style="display:block;cursor:pointer" onclick="bdet('${b.id}')"><b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> · ${esc(b.name)}<div class="mut">${lab}</div></div>`;
-    cards=tOut.map(b=>cc(b,'خروج النهاردة')).join('')+tRet.map(b=>cc(b,'راجع النهاردة')).join('')+X.late.map(b=>`<div class="dc" style="display:block;cursor:pointer" onclick="bdet('${b.id}')"><b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> · ${esc(b.name)} <span style="float:left;background:#ffe0e0;color:#b00;border-radius:8px;padding:2px 8px;font-size:13px">متأخر ${b.late} يوم</span><div class="mut">كان لازم يرجع ${fd(b.ret)}</div></div>`).join('')}
+    rows=tOut.map(b=>row(b,'خروج النهاردة','هتخرج النهاردة')).join('')+tRet.map(b=>row(b,'راجع النهاردة','رجوع النهاردة')).join('')+X.late.map(b=>row(b,'متأخر '+b.late+' يوم','كان لازم يرجع '+fd(b.ret))).join('')}
   $('#cnt').textContent=D.length+' فستان';
   $('#v').innerHTML=`<div class="wrap">
-  <input id="hq" placeholder="🔍 بحث سريع: كود، اسم عميلة، أو نوع" value="${esc(hq)}" oninput="hq=this.value;hqRender()">
-  <div id="hqr"></div>
-  <div class="kp"><div role="button" onclick="tday('out')" style="cursor:pointer"><b>${o}</b>خارجة النهاردة</div><div role="button" onclick="tday('ret')" style="cursor:pointer"><b>${r}</b>راجعة</div><div role="button" onclick="tday('late')" style="cursor:pointer"><b>${l}</b>متأخر</div></div>
-  <button class="btn y" style="font-size:24px;padding:26px 18px;text-align:right;border-radius:22px" onclick="edit(null)">📷 صوّر فستان جديد<small style="display:block;font-size:15px;font-weight:normal;margin-top:6px">صوّره، اكتب نوعه ولونه، وخد الكود لوحده</small></button>
-  <div class="hb"><button class="btn" onclick="list()">👗 الفساتين</button><button class="btn" onclick="bk()">📅 الحجز</button><button class="btn" onclick="store()">🏬 المخزن</button><button class="btn w" onclick="nums()">📊 الأرقام</button></div>
-  <h3 style="margin:16px 2px 6px;font-size:18px">النهاردة</h3>
-  ${cards||'<div class="mut" style="margin:10px 0">'+(X?'مفيش حاجة النهاردة ✔':'لسه مفيش بيانات من المحل. دوس تحديث.')+'</div>'}
-  <div class="mut" style="margin:6px 0">${esc(bkMsg)}</div>
-  <div class="hb" style="margin-top:6px"><button class="btn y" onclick="inq()">🔎 الاستعلامات</button><button class="btn g" onclick="sched()">🕐 استلامات النهاردة</button><button class="btn w" onclick="bkAuto=0;hub()">🔄 تحديث</button></div>
-  ${isOwner()?`<div class="hb"><button class="btn w" onclick="oldRec()">🧾 إيصال قديم</button><button class="btn w" onclick="clean()">🧹 تنضيف الأكواد</button></div>`:''}
-  <div class="hb"><button class="btn w" style="font-size:16px;padding:12px" onclick="more()">نسخة احتياطية</button><button class="btn w" style="font-size:16px;padding:12px" onclick="cat()">الكتالوج</button></div>
-  ${meta.demo?'':'<button class="btn w" style="font-size:16px;padding:12px" onclick="demoStart()">🧪 وضع التجربة (بيانات تجريبية)</button>'}
-  </div>`}
+   <input id="hq" placeholder="🔍 بحث سريع: كود فستان، اسم عميلة، أو نوع" value="${esc(hq)}" oninput="hq=this.value;hqRender()">
+   <div id="hqr"></div>
+   <div class="kp"><div role="button" onclick="tday('out')" style="cursor:pointer"><b>${o}</b>خارجة النهاردة</div><div role="button" onclick="tday('ret')" style="cursor:pointer"><b>${r}</b>راجعة</div><div role="button" onclick="tday('late')" style="cursor:pointer"><b>${l}</b>متأخر</div></div>
+   <button class="btn y" style="font-size:22px;padding:20px 16px;text-align:right;border-radius:18px" onclick="edit(null)"><span style="display:inline-flex;align-items:center;gap:10px">${ICO.cam}صوّر فستان جديد</span><small style="display:block;font-size:14px;font-weight:normal;margin-top:4px">صوّره، اكتب نوعه ولونه، وخد الكود لوحده</small></button>
+   <div class="ptiles">
+     <div class="ptile" onclick="bk()">${ICO.cal}<span>دفتر الخروج</span></div>
+     <div class="ptile" onclick="list()">${ICO.dress}<span>الفساتين</span></div>
+     <div class="ptile" onclick="inq()">${ICO.search}<span>الاستعلامات</span></div>
+     <div class="ptile" onclick="sched()">${ICO.clock}<span>استلامات النهاردة</span></div>
+     <div class="ptile" onclick="nums()">${ICO.chart}<span>الأرقام</span></div>
+     <div class="ptile" onclick="store()">${ICO.store}<span>المخزن</span></div>
+   </div>
+   <h3 style="margin:14px 2px 4px;font-size:18px">النهاردة</h3>
+   ${rows||'<div class="mut" style="margin:8px 2px">'+(X?'مفيش حاجة النهاردة ✔':'لسه مفيش بيانات من المحل. دوس تحديث.')+'</div>'}
+   <div class="mut" style="margin:6px 2px">${esc(bkMsg)}</div>
+   <h3 style="margin:14px 2px 4px;font-size:18px">كمان</h3>
+   <div class="prow" onclick="bkAuto=0;hub()"><div class="pinfo"><b>🔄 تحديث البيانات</b></div><div class="pchev">‹</div></div>
+   <div class="prow" onclick="cat()"><div class="pinfo"><b>📖 كتالوج الفساتين</b></div><div class="pchev">‹</div></div>
+   <div class="prow" onclick="more()"><div class="pinfo"><b>💾 نسخة احتياطية / استرجاع</b></div><div class="pchev">‹</div></div>
+   ${isOwner()?`<div class="prow" onclick="oldRec()"><div class="pinfo"><b>🧾 إيصال قديم</b></div><div class="pchev">‹</div></div><div class="prow" onclick="clean()"><div class="pinfo"><b>🧹 تنضيف الأكواد</b></div><div class="pchev">‹</div></div>`:''}
+   ${meta.demo?'':'<div class="prow" onclick="demoStart()"><div class="pinfo"><b>🧪 وضع التجربة (بيانات تجريبية)</b></div><div class="pchev">‹</div></div>'}
+  </div>`;
+}
 
 /* ===== تفاصيل الحجز / الفستان + واتساب ===== */
 const effD=b=>(b&&b.outDress)||(b&&b.dressId)||'';
@@ -254,13 +304,38 @@ function tday(k){window._scr='tday';if(k)tdK=k;
   <button class="btn w" style="margin-top:12px" onclick="hub()">رجوع</button></div>`}
 
 /* ===== الأرقام ===== */
+let girlF={from:'',to:''},girlSel='';
+function girlRangeM(){const t=today();return{from:girlF.from||t,to:girlF.to||t}}
+function girlAgg(){const r=girlRangeM(),m={};
+  perfRows().filter(b=>{const d=String(b.d||'').slice(0,10);if(r.from&&d<r.from)return false;if(r.to&&d>r.to)return false;return true}).forEach(b=>{const g=b.g||'بدون اسم';const x=m[g]=m[g]||{n:0,h:0,r:0};x.n++;if(b.h)x.h++;if(b.r)x.r++});
+  const rows=Object.entries(m).sort((a,b)=>b[1].n-a[1].n);
+  const tot=rows.reduce((o,[g,x])=>({n:o.n+x.n,h:o.h+x.h,r:o.r+x.r}),{n:0,h:0,r:0});
+  return {rows,tot,r}}
+function girls(){window._scr='girls';autoSync();
+  if(!meta.pc){$('#v').innerHTML=`<div class="wrap"><h3>أداء البنات</h3><div class="mut">محتاج تحديث من الكمبيوتر الأول.</div><button class="btn w" onclick="nums()">رجوع</button></div>`;return}
+  const {rows,tot,r}=girlAgg();
+  const best=rows[0],avgN=rows.length?tot.n/rows.length:0,avgR=rows.length?tot.r/rows.length:0;
+  let h=`<div class="wrap"><h3>أداء البنات</h3>
+   <div class="card" style="background:#fff;border:1px solid #E9E3D6;border-radius:16px;padding:10px;margin-bottom:10px">
+    <div style="display:flex;gap:6px"><div style="flex:1"><div class="mut">من تاريخ</div><input type="date" value="${r.from}" onchange="girlF.from=this.value;girls()"></div><div style="flex:1"><div class="mut">إلى تاريخ</div><input type="date" value="${r.to}" onchange="girlF.to=this.value;girls()"></div></div>
+    <div style="display:flex;gap:6px;margin-top:8px"><button class="btn w" style="flex:1;font-size:16px;padding:10px" onclick="girlF={from:'${today()}',to:'${today()}'};girls()">النهاردة</button><button class="btn w" style="flex:1;font-size:16px;padding:10px" onclick="girlF={from:'${today().slice(0,8)}01',to:'${today()}'};girls()">الشهر</button></div>
+   </div>`;
+  h+=rows.length?rows.map(([g,x])=>`<div class="prow" onclick="girlSel=(girlSel==='${esc(g)}'?'':'${esc(g)}');girls()"><div class="pinfo"><b>${esc(g)}</b><div class="mut">${x.n} حجز · ${x.h} تسليم · ${x.r} إيصال</div></div><div class="pchev">‹</div></div>`).join(''):'<div class="mut">مفيش حجوزات في الفترة دي.</div>';
+  h+=`<div class="card" style="background:#F2F7F4;border:1px solid #E9E3D6;border-radius:16px;padding:12px;margin-top:10px"><h3 style="margin:0 0 6px">تحليل سريع</h3>
+   <div>• أحسن بنت: <b>${best?esc(best[0]):'-'}</b>${best?` بعدد ${best[1].n} حجز`:''}</div>
+   <div>• متوسط الحجوزات لكل بنت: <b>${avgN.toFixed(1)}</b> · متوسط الإيصالات: <b>${avgR.toFixed(1)}</b></div>
+   <div>• الإجمالي: <b>${tot.n}</b> حجز · <b>${tot.h}</b> تسليم · <b>${tot.r}</b> إيصال</div></div>`;
+  if(girlSel){const L=perfRows().filter(b=>b.g===girlSel).filter(b=>{const d=String(b.d||'').slice(0,10);if(r.from&&d<r.from)return false;if(r.to&&d>r.to)return false;return true}).sort((a,b)=>a.d<b.d?1:-1);
+    h+=`<h3 style="margin:14px 2px 4px">تفاصيل ${esc(girlSel)} (${L.length})</h3>`+(L.map(b=>`<div class="prow" onclick="bdet('${b.id}')"><div class="pinfo"><b>${esc(fd(b.d))}</b> · ${esc(b.n||'')}<div class="mut">${esc(b.dr||'')} · ${b.h?'سلّم':'لسه'} · ${b.r?'إيصال':'مفيش إيصال'}</div></div><div class="pchev">‹</div></div>`).join('')||'<div class="mut">مفيش حجوزات.</div>')}
+  h+=`<button class="btn w" style="margin-top:12px" onclick="nums()">رجوع</button></div>`;
+  $('#v').innerHTML=h;window.scrollTo(0,0)}
 function nums(){window._scr='nums';const X=stData();
   const pc=meta.pc||{};
   const rows=[['فساتين مسجلة',(pc.dresses||[]).length],['خارجة عند العميلات',(pc.bookings||[]).filter(b=>b.st==='out').length],['محجوزة جاية',(pc.bookings||[]).filter(b=>b.st==='booked').length],['متأخرة',X?X.late.length:0],['اتبيعت',X?X.sold.length:0],['فساتين على الموبايل',D.length]];
   $('#v').innerHTML=`<div class="wrap"><h3>الأرقام</h3>
   <table style="width:100%;background:#fff;border-radius:14px;padding:6px">${rows.map(([k,v])=>`<tr><td style="padding:12px 8px;font-size:18px">${k}</td><td style="padding:12px 8px;font-size:22px;font-weight:bold;color:#1f4e8c;text-align:left">${v}</td></tr>`).join('')}</table>
   <div class="mut" style="margin-top:10px">آخر تحديث من الكمبيوتر: ${pc.at?new Date(pc.at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}):'—'}</div>
-  <button class="btn w" style="margin-top:14px" onclick="hub()">رجوع</button></div>`;window.scrollTo(0,0)}
+  <button class="btn y" style="margin-top:14px" onclick="girls()">👩‍💼 أداء البنات</button><button class="btn w" onclick="hub()">رجوع</button></div>`;window.scrollTo(0,0)}
 
 /* ===== وضع التجربة ===== */
 const DEMO={"owner": {"ok": true, "role": "owner", "name": "المالك", "data": {"app": "miss-mirna-bookings", "v": 2, "at": "2026-11-27T13:03:48.289Z", "shop": "ميس ميرنا", "role": "owner", "name": "المالك", "dresses": [{"id": "D-001", "old": "", "desc": "فستان زفاف", "type": "ذيل طويل", "color": "أبيض", "qty": 1, "st": "sold", "n": 0}, {"id": "D-002", "old": "", "desc": "فستان سواريه", "type": "باربي", "color": "وردي", "qty": 1, "st": "out", "n": 1}, {"id": "D-003", "old": "", "desc": "فستان مرميت", "type": "مرميت", "color": "أبيض", "qty": 1, "st": "out", "n": 1}, {"id": "D-004", "old": "", "desc": "فستان خطوبة", "type": "ستان", "color": "أزرق", "qty": 1, "st": "booked", "n": 0}, {"id": "D-005", "old": "", "desc": "فستان سهرة", "type": "كريب", "color": "أسود", "qty": 1, "st": "booked", "n": 0}, {"id": "D-006", "old": "", "desc": "فستان زفاف", "type": "دانتيل", "color": "عاجي", "qty": 1, "st": "booked", "n": 0}], "bookings": [{"id": "B-0001", "dressId": "D-001", "name": "نورهان سامي", "out": "2026-11-27", "ret": "2026-11-30", "st": "booked", "late": 0}, {"id": "B-0002", "dressId": "D-002", "name": "هبة محمد", "out": "2026-11-25", "ret": "2026-11-27", "st": "out", "late": 0}, {"id": "B-0003", "dressId": "D-003", "name": "سلمى أحمد", "out": "2026-11-22", "ret": "2026-11-25", "st": "out", "late": 2}, {"id": "B-0004", "dressId": "D-004", "name": "ياسمين علي", "out": "2026-11-29", "ret": "2026-12-02", "st": "booked", "late": 0}, {"id": "B-0005", "dressId": "D-005", "name": "دينا خالد", "out": "2026-12-03", "ret": "2026-12-06", "st": "booked", "late": 0}, {"id": "B-0006", "dressId": "D-006", "name": "مريم حسن", "out": "2026-11-28", "ret": "2026-12-01", "st": "booked", "late": 0}, {"id": "B-0007", "dressId": "D-006", "name": "ريم عادل", "out": "2026-11-29", "ret": "2026-12-03", "st": "booked", "late": 0}], "steps": {}, "wo": [{"id": "B-0003", "dressId": "D-003", "desc": "فستان مرميت", "type": "مرميت", "color": "أبيض", "name": "سلمى أحمد", "out": "2026-11-22", "body": "", "m": {"c": "92", "w": "70", "s": "38", "r": "60", "l": "150"}, "notes": "تضييق الخصر"}, {"id": "B-0006", "dressId": "D-006", "desc": "فستان زفاف", "type": "دانتيل", "color": "عاجي", "name": "مريم حسن", "out": "2026-11-28", "body": "مطلوب", "m": {"c": "92", "w": "70", "s": "38", "r": "60", "l": "150"}, "notes": "قصّ الطول 5 سم"}, {"id": "B-0004", "dressId": "D-004", "desc": "فستان خطوبة", "type": "ستان", "color": "أزرق", "name": "ياسمين علي", "out": "2026-11-29", "body": "مطلوب", "m": {"c": "92", "w": "70", "s": "38", "r": "60", "l": "150"}, "notes": ""}], "reqs": []}}, "store": {"ok": true, "role": "store", "name": "أحمد المخزن", "data": {"app": "miss-mirna-bookings", "v": 2, "at": "2026-11-27T13:03:48.289Z", "shop": "ميس ميرنا", "role": "store", "name": "أحمد المخزن", "dresses": [{"id": "D-001", "old": "", "desc": "فستان زفاف", "type": "ذيل طويل", "color": "أبيض", "qty": 1, "st": "sold", "n": 0}, {"id": "D-002", "old": "", "desc": "فستان سواريه", "type": "باربي", "color": "وردي", "qty": 1, "st": "out", "n": 1}, {"id": "D-003", "old": "", "desc": "فستان مرميت", "type": "مرميت", "color": "أبيض", "qty": 1, "st": "out", "n": 1}, {"id": "D-004", "old": "", "desc": "فستان خطوبة", "type": "ستان", "color": "أزرق", "qty": 1, "st": "booked", "n": 0}, {"id": "D-005", "old": "", "desc": "فستان سهرة", "type": "كريب", "color": "أسود", "qty": 1, "st": "booked", "n": 0}, {"id": "D-006", "old": "", "desc": "فستان زفاف", "type": "دانتيل", "color": "عاجي", "qty": 1, "st": "booked", "n": 0}], "bookings": [{"id": "B-0001", "dressId": "D-001", "name": "نورهان سامي", "out": "2026-11-27", "ret": "2026-11-30", "st": "booked", "late": 0}, {"id": "B-0002", "dressId": "D-002", "name": "هبة محمد", "out": "2026-11-25", "ret": "2026-11-27", "st": "out", "late": 0}, {"id": "B-0003", "dressId": "D-003", "name": "سلمى أحمد", "out": "2026-11-22", "ret": "2026-11-25", "st": "out", "late": 2}, {"id": "B-0004", "dressId": "D-004", "name": "ياسمين علي", "out": "2026-11-29", "ret": "2026-12-02", "st": "booked", "late": 0}, {"id": "B-0005", "dressId": "D-005", "name": "دينا خالد", "out": "2026-12-03", "ret": "2026-12-06", "st": "booked", "late": 0}, {"id": "B-0006", "dressId": "D-006", "name": "مريم حسن", "out": "2026-11-28", "ret": "2026-12-01", "st": "booked", "late": 0}, {"id": "B-0007", "dressId": "D-006", "name": "ريم عادل", "out": "2026-11-29", "ret": "2026-12-03", "st": "booked", "late": 0}], "steps": {}, "wo": [{"id": "B-0003", "dressId": "D-003", "desc": "فستان مرميت", "type": "مرميت", "color": "أبيض", "name": "سلمى أحمد", "out": "2026-11-22", "body": "", "m": {"c": "92", "w": "70", "s": "38", "r": "60", "l": "150"}, "notes": "تضييق الخصر"}, {"id": "B-0006", "dressId": "D-006", "desc": "فستان زفاف", "type": "دانتيل", "color": "عاجي", "name": "مريم حسن", "out": "2026-11-28", "body": "مطلوب", "m": {"c": "92", "w": "70", "s": "38", "r": "60", "l": "150"}, "notes": "قصّ الطول 5 سم"}, {"id": "B-0004", "dressId": "D-004", "desc": "فستان خطوبة", "type": "ستان", "color": "أزرق", "name": "ياسمين علي", "out": "2026-11-29", "body": "مطلوب", "m": {"c": "92", "w": "70", "s": "38", "r": "60", "l": "150"}, "notes": ""}]}}, "supervisor": {"ok": true, "role": "supervisor", "name": "المشرف", "data": {"app": "miss-mirna-bookings", "v": 2, "at": "2026-11-27T13:03:48.289Z", "shop": "ميس ميرنا", "role": "supervisor", "name": "المشرف", "dresses": [{"id": "D-001", "old": "", "desc": "فستان زفاف", "type": "ذيل طويل", "color": "أبيض", "qty": 1, "st": "sold", "n": 0}, {"id": "D-002", "old": "", "desc": "فستان سواريه", "type": "باربي", "color": "وردي", "qty": 1, "st": "out", "n": 1}, {"id": "D-003", "old": "", "desc": "فستان مرميت", "type": "مرميت", "color": "أبيض", "qty": 1, "st": "out", "n": 1}, {"id": "D-004", "old": "", "desc": "فستان خطوبة", "type": "ستان", "color": "أزرق", "qty": 1, "st": "booked", "n": 0}, {"id": "D-005", "old": "", "desc": "فستان سهرة", "type": "كريب", "color": "أسود", "qty": 1, "st": "booked", "n": 0}, {"id": "D-006", "old": "", "desc": "فستان زفاف", "type": "دانتيل", "color": "عاجي", "qty": 1, "st": "booked", "n": 0}], "bookings": [{"id": "B-0001", "dressId": "D-001", "name": "نورهان سامي", "out": "2026-11-27", "ret": "2026-11-30", "st": "booked", "late": 0}, {"id": "B-0002", "dressId": "D-002", "name": "هبة محمد", "out": "2026-11-25", "ret": "2026-11-27", "st": "out", "late": 0}, {"id": "B-0003", "dressId": "D-003", "name": "سلمى أحمد", "out": "2026-11-22", "ret": "2026-11-25", "st": "out", "late": 2}, {"id": "B-0004", "dressId": "D-004", "name": "ياسمين علي", "out": "2026-11-29", "ret": "2026-12-02", "st": "booked", "late": 0}, {"id": "B-0005", "dressId": "D-005", "name": "دينا خالد", "out": "2026-12-03", "ret": "2026-12-06", "st": "booked", "late": 0}, {"id": "B-0006", "dressId": "D-006", "name": "مريم حسن", "out": "2026-11-28", "ret": "2026-12-01", "st": "booked", "late": 0}, {"id": "B-0007", "dressId": "D-006", "name": "ريم عادل", "out": "2026-11-29", "ret": "2026-12-03", "st": "booked", "late": 0}], "steps": {}, "wo": [{"id": "B-0003", "dressId": "D-003", "desc": "فستان مرميت", "type": "مرميت", "color": "أبيض", "name": "سلمى أحمد", "out": "2026-11-22", "body": "", "m": {"c": "92", "w": "70", "s": "38", "r": "60", "l": "150"}, "notes": "تضييق الخصر"}, {"id": "B-0006", "dressId": "D-006", "desc": "فستان زفاف", "type": "دانتيل", "color": "عاجي", "name": "مريم حسن", "out": "2026-11-28", "body": "مطلوب", "m": {"c": "92", "w": "70", "s": "38", "r": "60", "l": "150"}, "notes": "قصّ الطول 5 سم"}, {"id": "B-0004", "dressId": "D-004", "desc": "فستان خطوبة", "type": "ستان", "color": "أزرق", "name": "ياسمين علي", "out": "2026-11-29", "body": "مطلوب", "m": {"c": "92", "w": "70", "s": "38", "r": "60", "l": "150"}, "notes": ""}]}}, "factory": {"ok": true, "role": "factory", "name": "المصنع", "data": {"app": "miss-mirna-bookings", "v": 2, "at": "2026-11-27T13:03:48.289Z", "shop": "ميس ميرنا", "role": "factory", "name": "المصنع", "dresses": [{"id": "D-001", "old": "", "desc": "فستان زفاف", "type": "ذيل طويل", "color": "أبيض", "qty": 1, "st": "sold", "n": 0}, {"id": "D-002", "old": "", "desc": "فستان سواريه", "type": "باربي", "color": "وردي", "qty": 1, "st": "out", "n": 1}, {"id": "D-003", "old": "", "desc": "فستان مرميت", "type": "مرميت", "color": "أبيض", "qty": 1, "st": "out", "n": 1}, {"id": "D-004", "old": "", "desc": "فستان خطوبة", "type": "ستان", "color": "أزرق", "qty": 1, "st": "booked", "n": 0}, {"id": "D-005", "old": "", "desc": "فستان سهرة", "type": "كريب", "color": "أسود", "qty": 1, "st": "booked", "n": 0}, {"id": "D-006", "old": "", "desc": "فستان زفاف", "type": "دانتيل", "color": "عاجي", "qty": 1, "st": "booked", "n": 0}], "bookings": [], "steps": {}, "wo": [{"id": "B-0003", "dressId": "D-003", "desc": "فستان مرميت", "type": "مرميت", "color": "أبيض", "name": "سلمى أحمد", "out": "2026-11-22", "body": "", "m": {"c": "92", "w": "70", "s": "38", "r": "60", "l": "150"}, "notes": "تضييق الخصر"}, {"id": "B-0006", "dressId": "D-006", "desc": "فستان زفاف", "type": "دانتيل", "color": "عاجي", "name": "مريم حسن", "out": "2026-11-28", "body": "مطلوب", "m": {"c": "92", "w": "70", "s": "38", "r": "60", "l": "150"}, "notes": "قصّ الطول 5 سم"}, {"id": "B-0004", "dressId": "D-004", "desc": "فستان خطوبة", "type": "ستان", "color": "أزرق", "name": "ياسمين علي", "out": "2026-11-29", "body": "مطلوب", "m": {"c": "92", "w": "70", "s": "38", "r": "60", "l": "150"}, "notes": ""}]}}, "girl": {"ok": true, "role": "girl", "name": "منى", "data": {"app": "miss-mirna-bookings", "v": 2, "at": "2026-11-27T13:03:48.289Z", "shop": "ميس ميرنا", "role": "girl", "name": "منى", "dresses": [], "bookings": [], "me": {"name": "منى", "month": "2026-11", "has": true, "base": 3000, "comm": 300, "adv": 500, "rem": 2800, "del": [{"id": "B-0001", "dressId": "D-001", "desc": "فستان زفاف", "type": "ذيل طويل", "color": "أبيض", "name": "نورهان سامي", "phone": "01013803610", "out": "2026-11-27", "ret": "2026-11-30", "sale": false, "rem": 3000, "notes": "", "body": ""}, {"id": "B-0006", "dressId": "D-006", "desc": "فستان زفاف", "type": "دانتيل", "color": "عاجي", "name": "مريم حسن", "phone": "01014302307", "out": "2026-11-28", "ret": "2026-12-01", "sale": false, "rem": 4500, "notes": "قصّ الطول 5 سم", "body": "مطلوب"}, {"id": "B-0004", "dressId": "D-004", "desc": "فستان خطوبة", "type": "ستان", "color": "أزرق", "name": "ياسمين علي", "phone": "01017640268", "out": "2026-11-29", "ret": "2026-12-02", "sale": false, "rem": 2900, "notes": "", "body": "مطلوب"}, {"id": "B-0007", "dressId": "D-006", "desc": "فستان زفاف", "type": "دانتيل", "color": "عاجي", "name": "ريم عادل", "phone": "01012829532", "out": "2026-11-29", "ret": "2026-12-03", "sale": false, "rem": 5500, "notes": "", "body": ""}, {"id": "B-0005", "dressId": "D-005", "desc": "فستان سهرة", "type": "كريب", "color": "أسود", "name": "دينا خالد", "phone": "01017765098", "out": "2026-12-03", "ret": "2026-12-06", "sale": false, "rem": 2500, "notes": "", "body": ""}], "reqs": []}}}},DEMOT={owner:'demo-owner',store:'demo-store',supervisor:'demo-sup',factory:'demo-fac',girl:'demo-girl'},DEMOR={owner:'👑 صاحب المحل',store:'🏬 أمين المخزن',supervisor:'👀 المشرف',factory:'🏭 المصنع',girl:'👩 البنت (منى)'};
@@ -376,6 +451,8 @@ function stPrep(b,act,ds){const d=ds[b.dressId]||{};if((d.qty||1)>1)return '<div
   if(!pv)return '<div style="background:#eaf6ee;border-radius:8px;padding:4px 8px;margin-top:4px">✔ جوه المحل، جهّزه</div>';
   const gap=Math.round((new Date(b.out+'T12:00:00')-new Date(pv.ret+'T12:00:00'))/864e5);
   return `<div style="background:#fff3cd;border-radius:8px;padding:4px 8px;margin-top:4px"><b>خد بالك:</b> الفستان لسه ${pv.st==='out'?'عند':'محجوز لـ'} ${esc(pv.name)}، راجع ${fd(pv.ret)} وخارج ${fd(b.out)}${gap<0?' - <b>الحجزين متداخلين</b>':gap<=1?' - <b>الفرق '+(gap===0?'نفس اليوم':'يوم واحد')+'</b>':''}${pv.late>0?' - <b>وهي متأخرة '+pv.late+' يوم</b>':''}</div>`}
+function isReady(b){return !!((((meta.pc||{}).steps||{})[b.id])||{}).prep}
+function pnoteOf(b){return (((meta.pc||{}).pnote||{})[b.id])||''}
 function store(){window._scr='store';
   autoSync();
   const X=stData();
@@ -386,14 +463,24 @@ function store(){window._scr='store';
   dbl.forEach(([d,A,B])=>al.push(['#b3261e','⚠ محجوز مرتين وفيه قطعة واحدة',`<b>${esc(d.id)}</b> - ${esc(A.name)} (${fd(A.out)} إلى ${fd(A.ret)}) و ${esc(B.name)} (${fd(B.out)} إلى ${fd(B.ret)})`]));
   late.forEach(b=>al.push(['#c0392b','⏰ متأخر '+b.late+' يوم',`<b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> عند ${esc(b.name)}، كان لازم يرجع ${fd(b.ret)}`]));
   sold.forEach(d=>al.push(['#555','🏷 اتباع',`<b>${esc(d.id)}</b> - ${esc([d.desc,d.type].filter(Boolean).join(' - '))}، اتشال من الإيجار`]));
+  const r0=stR0||t,r1=stR1||w;
+  const stFilter=`<div class="card" style="background:#fff;border:1px solid #E9E3D6;border-radius:16px;padding:10px;margin:0 0 10px">
+   <div style="display:flex;gap:6px"><div style="flex:1"><div class="mut">من تاريخ</div><input type="date" value="${r0}" onchange="stR0=this.value;store()"></div><div style="flex:1"><div class="mut">إلى تاريخ</div><input type="date" value="${r1}" onchange="stR1=this.value;store()"></div></div>
+   <div style="display:flex;gap:6px;margin-top:8px"><button class="btn w" style="flex:1;font-size:16px;padding:10px" onclick="stR0='${t}';stR1='${t}';store()">النهاردة</button><button class="btn w" style="flex:1;font-size:16px;padding:10px" onclick="stR0='${addD(t,1)}';stR1='${addD(t,1)}';store()">بكرة</button><button class="btn w" style="flex:1;font-size:16px;padding:10px" onclick="stR0='';stR1='';store()">مسح</button></div>
+   <div class="mut" style="margin-top:6px">الفترة: من ${fd(r0)} إلى ${fd(r1)}</div></div>`;
   const tOut=act.filter(b=>b.st==='booked'&&b.out===t),tRet=act.filter(b=>b.st==='out'&&b.ret===t);
   tOut.forEach(b=>al.push(['#d4a24c','📤 خروج النهارده',`<b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> - ${esc(b.name)}`]));
   tRet.forEach(b=>al.push(['#2d7d4f','📥 راجع النهارده',`<b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> - ${esc(b.name)}`]));
   const btn=(k,l)=>`<button class="btn ${stF===k?'':'w'}" style="flex:1;padding:12px 2px;font-size:17px" onclick="stF='${k}';store()">${l}</button>`;const canFac=meta.role!=='store';
   let body='';
   if(stF==='out'){
-    const L=act.filter(b=>b.st==='out'||b.out<=w).sort((a,b)=>a.out<b.out?-1:1);
-    body=`<h3>الخروج (من النهارده لـ 7 أيام + اللي بره)</h3>`+(L.map(b=>stCard(ds[b.dressId]||{id:b.dressId},b.st==='out'?'بره':'خروج '+fd(b.out),b.st==='out'?'#c0392b':'#d4a24c',`<div>${esc(b.name)}</div><div class="mut">📤 تاريخ الخروج: <b>${fd(b.out)}</b> · يرجع ${fd(b.ret)}${b.late>0?' - متأخر '+b.late+' يوم':''}</div>${b.st==='booked'?stPrep(b,act,ds):''}${stSteps(b)}`)).join('')||'<div class="mut">مفيش خروج قريب</div>')}
+    let L=act.filter(b=>b.st==='out'||(b.out>=r0&&b.out<=r1)).sort((a,b)=>a.out<b.out?-1:1);
+    const chip=(k,l)=>`<button class="btn ${stP===k?'':'w'}" style="flex:1;font-size:15px;padding:9px 2px;margin:0" onclick="stP='${k}';store()">${l}</button>`;
+    const chips=`<div style="display:flex;gap:6px;margin-bottom:8px">${chip('all','الكل')}${chip('ready','جهز')}${chip('todo','لسه')}${chip('piece','محتاج قطعة')}</div>`;
+    if(stP==='ready')L=L.filter(isReady);
+    if(stP==='todo')L=L.filter(b=>!isReady(b));
+    if(stP==='piece')L=L.filter(b=>!b.outDress&&(ds[b.dressId]||{}).st==='out');
+    body=stFilter+chips+`<h3>الخروج (${L.length} حجز · من ${fd(r0)} إلى ${fd(r1)} + اللي بره)</h3>`+(L.map(b=>stCard(ds[b.dressId]||{id:b.dressId},b.st==='out'?'بره':'خروج '+fd(b.out),b.st==='out'?'#c0392b':'#d4a24c',`<div>${esc(b.name)}</div><div class="mut">📤 تاريخ الخروج: <b>${fd(b.out)}</b> · يرجع ${fd(b.ret)}${b.late>0?' - متأخر '+b.late+' يوم':''}</div>${isReady(b)?'<div style="color:#2d7d4f;font-weight:bold">✔ جهز</div>':''}${pnoteOf(b)?`<div style="background:#FFF7E0;border-radius:8px;padding:4px 8px;margin-top:4px">📝 ${esc(pnoteOf(b))}</div>`:''}${b.st==='booked'?stPrep(b,act,ds):''}${stSteps(b)}`)).join('')||'<div class="mut">مفيش خروج قريب</div>')}
   else if(stF==='inv'){
     const outN={};act.filter(b=>b.st==='out').forEach(b=>outN[b.dressId]=(outN[b.dressId]||0)+1);
     const exp=pc.dresses.filter(d=>d.st!=='sold').map(d=>[d,(d.qty||1)-(outN[d.id]||0)]).filter(x=>x[1]>0);
@@ -434,10 +521,10 @@ function store(){window._scr='store';
 let stAll=0;
 
 /* ===== دفتر الخروج (من الكمبيوتر، قراءة فقط) ===== */
-let bkF='out',bkQ='',bkAuto=0,bkMsg='';
+let bkF='out',bkQ='',bkAuto=0,bkMsg='',stR0='',stR1='',stP='all';
 const fd=x=>x?String(x).split('-').reverse().slice(0,2).join('/'):'';
 let scrStack=[];
-const SCRS={hub:hub,store:store,bk:bk,inq:inq,fac:fac,girl:girl,tday:tday,bdet:bdet,ddet:ddet,list:list,nums:nums,more:more,cat:cat};
+const SCRS={hub:hub,store:store,bk:bk,inq:inq,girls:girls,fac:fac,girl:girl,tday:tday,bdet:bdet,ddet:ddet,list:list,nums:nums,more:more,cat:cat};
 function navUpd(){const b=document.getElementById('hbk');if(!b)return;b.disabled=scrStack.length<2;const bar=document.getElementById('hbar');if(bar)bar.style.display=(window._scr==='hub')?'none':'flex'}
 function goBack(){
   if(scrStack.length<2)return hub();
@@ -456,7 +543,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }).observe(v,{childList:true});
   navUpd();
 });
-function scr(){const f={hub:hub,store:store,bk:bk,inq:inq,fac:fac,girl:girl,lock:lockScr,tday:tday,bdet:bdet,ddet:ddet}[window._scr];if(f)f()}
+function scr(){const f={hub:hub,store:store,bk:bk,inq:inq,girls:girls,fac:fac,girl:girl,lock:lockScr,tday:tday,bdet:bdet,ddet:ddet}[window._scr];if(f)f()}
 function autoSync(){if(meta.sync&&!bkAuto){bkAuto=1;bkSync(false)}}
 let qBusy=false;
 async function post_(body){const y=meta.sync;const r=await fetch(y.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({code:y.t},body))});return await r.json()}
@@ -509,6 +596,23 @@ function iqList(k){
     .filter(b=>dq?iqCodeHit(b,dq):(!q||[b.name,b.phone,b.dressId,b.id,(ds[b.dressId]||{}).desc||''].join(' ').includes(q)))
     .sort((a,b)=>String(a.out)<String(b.out)?-1:1);
 }
+function perfRows(){return ((meta.pc&&meta.pc.perf)||[])}
+function dcode(x){return String(x==null?'':x).replace(/[^\d]/g,'').replace(/^0+/,'')}
+function dressHistHTML(code){
+  const c=dcode(code);if(!c)return '';
+  const d=((meta.pc&&meta.pc.dresses)||[]).find(x=>dcode(x.id)===c)||{};
+  const L=perfRows().filter(b=>dcode(b.dr)===c).sort((a,b)=>a.d<b.d?1:-1);
+  const cur=L.find(b=>b.h&&!b.ret);
+  const nxt=L.filter(b=>b.d>=today()&&!b.h).sort((a,b)=>a.d<b.d?-1:1)[0];
+  const state=L.length?(L[0].h&&!L[0].ret?'بره المحل':'مفيش حجز شغال'):'جوه المحل — متاح';
+  let h=`<div class="card" style="background:#fff;border:1px solid #E9E3D6;border-radius:16px;padding:12px;margin-bottom:10px">
+   <h3 style="margin:0 0 4px">سجل الفستان ${esc(d.id||code)}</h3>
+   <div class="mut">${esc([d.desc,d.type,d.color].filter(Boolean).join(' - ')||'—')}</div>
+   <div style="margin:6px 0;font-size:16px">الحالة دلوقتي: <b>${esc(state)}</b></div>
+   <div class="mut" style="margin-bottom:6px">خرج ${L.filter(x=>x.h).length} مرة · إجمالي ${L.length} حجز</div>`;
+  h+=L.length?L.map(b=>`<div class="prow" onclick="bdet('${b.id}')"><div class="pinfo"><b>${esc(fd(b.d))}</b> · ${esc(b.n||'')}<div class="mut">${b.h?'سلّم':'لسه'} · ${b.r?'إيصال':'مفيش إيصال'} · ${esc(b.id)}</div></div><div class="pchev">‹</div></div>`).join(''):'<div class="mut">الفستان ده مخرجش قبل كده.</div>';
+  return h+'</div>';
+}
 function inqPrint(){window.print()}
 function inq(){window._scr='inq';autoSync();
   const pc=meta.pc;
@@ -522,6 +626,7 @@ function inq(){window._scr='inq';autoSync();
    <div class="noprint" style="display:flex;gap:6px;margin-bottom:8px"><button class="btn w" onclick="iqToday()">النهاردة</button><button class="btn w" onclick="iqClear()">مسح الفلتر</button></div>
    <div class="noprint" style="margin-bottom:8px"><input id="iqq" placeholder="بحث: اسم / تليفون / كود فستان / رقم حجز" value="${esc(iqQ)}" oninput="iqQset(this.value)"></div>
    <div class="noprint" style="display:flex;gap:6px;margin-bottom:8px;align-items:center"><input id="iqd" inputmode="numeric" placeholder="رقم الفستان (مثلاً 3)" value="${esc(iqD)}" style="flex:1" oninput="iqDset(this.value)"><button class="btn y" style="width:auto;white-space:nowrap" onclick="iqDset(document.getElementById('iqd').value)">🔎 بحث برقم الفستان</button>${iqD?`<button class="btn w" style="width:auto" onclick="iqDset('')">✖</button>`:''}</div>`;
+  if(iqD)h+=dressHistHTML(iqD);
   h+=`<div class="mut" style="margin-bottom:6px">من ${fd(r.from)} إلى ${fd(r.to)}${iqQ?' · بحث: '+esc(iqQ):''}${iqD?' · رقم الفستان: '+esc(iqD):''}</div>`;
   IQS.forEach(x=>{
     const list=iqList(x.k);
