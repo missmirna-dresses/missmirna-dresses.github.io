@@ -151,6 +151,18 @@ tr.warn td{background:#FDECEA}
 .dqlist .r .st{font-size:12px;padding:3px 9px;border-radius:9px;background:#efece6;white-space:nowrap;text-align:center;justify-self:stretch}
 .dqlist .emp{padding:12px;color:#b3261e;font-size:15px}
 .phdr{text-align:right!important;margin:0 0 3mm}
+.phd2{display:flex;justify-content:space-between;align-items:center;gap:6mm;margin-bottom:2mm}
+.phinfo{flex:1;text-align:right}
+.phshop{font-size:20px;font-weight:bold}
+.phaddr{font-size:10.5px;color:#333}
+.phlogo{width:19mm;height:19mm;border-radius:50%;border:2px dashed #999;flex:0 0 auto;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.phlogo img{width:100%;height:100%;object-fit:cover}
+table.ptab{width:100%;border-collapse:collapse;font-size:10.5px}
+table.ptab th,table.ptab td{border:1px solid #666;padding:2px 4px;text-align:center;color:#000;background:#fff}
+table.ptab th{background:#eee;font-weight:bold}
+table.ptab tr{break-inside:avoid;page-break-inside:avoid}
+table.ptab thead{display:table-header-group}
+table.ptab tfoot{display:table-row-group}
 </style>
 </head>
 <body>
@@ -1063,9 +1075,38 @@ VIEWS.bookings=()=>{
   if(f==='active')list=list.filter(b=>b.type==='rent'&&!b.returned);
   list=list.filter(b=>inRange(b.out));
   return `<h2>دفتر الخروج (${S.bookings.length})</h2>`+filterBar()+`<div class="row" style="margin-bottom:12px"><div style="width:320px"><input id="bq" placeholder="بحث باسم العميلة أو التليفون أو رقم الفستان" value="${esc(q)}" oninput="bsearch()"></div>
-  <button class="btn ${f==='all'?'':'w'}" onclick="go('bookings',{f:'all'})">الكل</button><button class="btn ${f==='open'?'':'w'}" onclick="go('bookings',{f:'open'})">عليها باقي</button><button class="btn ${f==='active'?'':'w'}" onclick="go('bookings',{f:'active'})">لسه مارجعتش</button><button class="btn y" onclick="draft=null;go('new',{fresh:true})">+ حجز جديد</button></div>
+  <button class="btn ${f==='all'?'':'w'}" onclick="go('bookings',{f:'all'})">الكل</button><button class="btn ${f==='open'?'':'w'}" onclick="go('bookings',{f:'open'})">عليها باقي</button><button class="btn ${f==='active'?'':'w'}" onclick="go('bookings',{f:'active'})">لسه مارجعتش</button><button class="btn y" onclick="draft=null;go('new',{fresh:true})">+ حجز جديد</button><button class="btn g" onclick="printBookings()">🖨 طباعة الجدول</button></div>
   <div style="overflow:auto">${list.length?bookingTable(list):'<div class="card">مفيش حجوزات.</div>'}</div>`;
 };
+function bookingsFiltered(){
+  const q=(arg&&arg.q)||'',f=(arg&&arg.f)||'all';
+  let list=S.bookings.slice().reverse();
+  if(q)list=bSearchSort(list.filter(b=>bHit(b,q)),q);
+  if(f==='open')list=list.filter(b=>remOf(b)>0);
+  if(f==='active')list=list.filter(b=>b.type==='rent'&&!b.returned);
+  list=list.filter(b=>inRange(b.out));
+  return {list,q,f};
+}
+function printBookings(){
+  const {list,q,f}=bookingsFiltered();
+  if(!list.length)return msgBox('مفيش حجوزات بالفلتر الحالي.','error');
+  const r=dRange(),st=S.settings;
+  const fname={all:'الكل',open:'عليها باقي',active:'لسه مارجعتش'}[f]||'الكل';
+  const flt=[];
+  flt.push('من '+(r.from?dd(r.from):'أول الشغل')+' إلى '+(r.to?dd(r.to):dd(today())));
+  if(q)flt.push('بحث: '+q);
+  flt.push('التبويب: '+fname);
+  const tot=list.reduce((o,b)=>({t:o.t+totalOf(b),p:o.p+paidOf(b),r:o.r+remOf(b)}),{t:0,p:0,r:0});
+  let h=`<div class="phd2"><div class="phinfo"><div class="phshop">${esc(st.shop)}</div><div class="phaddr">${esc(st.address)} · ${esc(st.phone)}</div></div><div class="phlogo">${st.logo?`<img src="${st.logo}">`:''}</div></div>`;
+  h+=`<h2 class="phdr" style="font-size:17px;margin:0 0 1mm">دفتر الخروج — ${list.length} حجز</h2>`;
+  h+=`<div style="font-size:11px;color:#333;margin-bottom:2mm">الفلتر: ${esc(flt.join(' · '))} · تاريخ الطباعة: ${dd(today())}</div>`;
+  h+=`<table class="ptab"><thead><tr><th>الحجز</th><th>النوع</th><th>الفستان</th><th>العميلة</th><th>التليفون</th><th>الخروج</th><th>العودة</th><th>الإجمالي</th><th>المدفوع</th><th>الباقي</th></tr></thead><tbody>`;
+  list.forEach(b=>{
+    h+=`<tr><td>${esc(b.id)}</td><td>${typeName(b.type)}${b.body&&b.body.on?' + بدي':''}</td><td>${esc(effDress(b))}</td><td>${esc(b.name)}</td><td dir="ltr">${esc(b.phone||'')}${b.phone2?' / '+esc(b.phone2):''}</td><td>${dd(b.out)}</td><td>${b.type==='rent'?dd(b.ret):'-'}</td><td>${fmt(totalOf(b))}</td><td>${fmt(paidOf(b))}</td><td><b>${fmt(remOf(b))}</b></td></tr>`;
+  });
+  h+=`</tbody><tfoot><tr><td colspan="7"><b>الإجمالي (${list.length})</b></td><td><b>${fmt(tot.t)}</b></td><td><b>${fmt(tot.p)}</b></td><td><b>${fmt(tot.r)}</b></td></tr></tfoot></table>`;
+  printHTML(h);
+}
 function bsearch(){const v=$('#bq').value;arg={q:v,f:(arg&&arg.f)||'all'};$('#main').innerHTML=backupBanner()+VIEWS.bookings();const i=$('#bq');i.focus();i.setSelectionRange(v.length,v.length)}
 const PMS=['كاش','انستا','محفظة'];const pmOf=p=>p.m||'كاش';
 function askPay(msg,def,cb){let o=document.getElementById('pmBox');if(o)o.remove();o=document.createElement('div');o.id='pmBox';o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;display:flex;align-items:center;justify-content:center';
