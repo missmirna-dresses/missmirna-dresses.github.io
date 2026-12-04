@@ -1152,6 +1152,28 @@ function iqTable(list){
   list.forEach(b=>{h+=`<tr><td>${esc(b.id)}</td><td>${typeName(b.type)}</td><td>${esc(effDress(b))}</td><td>${esc(b.name)}</td><td dir="ltr">${esc(b.phone||'')}</td><td>${dd(b.out)}</td><td>${b.type==='rent'?dd(b.ret):'-'}</td><td>${fmt(totalOf(b))}</td><td>${fmt(paidOf(b))}</td><td><b>${fmt(remOf(b))}</b></td></tr>`});
   return h+'</tbody></table>';
 }
+function girlPerf(from,to){
+  const inR=b=>{const d=String(b.out||'').slice(0,10);if(from&&d<from)return false;if(to&&d>to)return false;return true};
+  const map={};
+  S.bookings.filter(inR).forEach(b=>{
+    const g=(String(b.girl||'').trim())||'بدون اسم';
+    const m=map[g]=map[g]||{n:0,r:0,h:0};
+    m.n++;
+    if((b.payments||[]).length||num(paidOf(b))>0)m.r++;
+    if(b.handed)m.h++;
+  });
+  const rows=Object.entries(map).sort((a,b)=>b[1].n-a[1].n);
+  const tot=rows.reduce((o,[g,m])=>({n:o.n+m.n,r:o.r+m.r,h:o.h+m.h}),{n:0,r:0,h:0});
+  return {rows,tot};
+}
+function girlPerfHTML(){
+  const r=iqRange(),{rows,tot}=girlPerf(r.from,r.to);
+  let h=`<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px">أداء البنات (${rows.length} بنت)</h3><div class="mut" style="margin-bottom:6px">من ${r.from?dd(r.from):'أول الشغل'} إلى ${r.to?dd(r.to):dd(today())} — عدد الحجوزات والإيصالات لكل بنت.</div>`;
+  h+=rows.length?`<table><tr><th>البنت</th><th>عدد الحجوزات</th><th>عدد التسليمات</th><th>عدد الإيصالات</th></tr>${rows.map(([g,m])=>`<tr><td><b>${esc(g)}</b></td><td>${m.n}</td><td>${m.h}</td><td>${m.r}</td></tr>`).join('')}<tr style="background:#f7f5ef"><td><b>الإجمالي</b></td><td><b>${tot.n}</b></td><td><b>${tot.h}</b></td><td><b>${tot.r}</b></td></tr></table>`
+    :'<div class="mut">مفيش حجوزات في الفترة دي.</div>';
+  h+=`<div class="mut" style="margin-top:6px">«التسليم» = الحجز اللي اتسلم فعلاً. «الإيصال» = الحجز اللي اتدفع عليه أي مبلغ. البنت بتتسجل في خانة «البنت (المبيعات)» في شاشة الحجز.</div></div>`;
+  return h;
+}
 function dressHistoryHTML(code){
   const n=x=>String(x==null?'':x).replace(/[^\d]/g,'').replace(/^0+/,'');
   const d=S.dresses.find(x=>n(x.id)===n(code));
@@ -1186,6 +1208,7 @@ VIEWS.inq=()=>{
    <div style="width:150px"><label style="margin:0 0 2px">رقم الفستان</label><input id="iqd" inputmode="numeric" placeholder="مثلاً 3" value="${esc((arg&&arg.dq)||'')}" oninput="iqDress(this.value)"></div>
    <button class="btn y" onclick="iqDress($('#iqd')?$('#iqd').value:'')">🔎 بحث برقم الفستان</button>${(arg&&arg.dq)?`<button class="btn w" onclick="iqDressClear()">✖ إلغاء بحث الفستان (${esc(arg.dq)})</button>`:''}</div>`;
   if(dq)h+=dressHistoryHTML(dq);
+  h+=girlPerfHTML();
   INQS.forEach(x=>{
     const {list}=iqList(x.k);
     h+=`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><div><h3 style="margin:0">${x.title} (${list.length})</h3><div class="mut" style="font-size:13px">${x.hint}</div></div><button class="btn g" onclick="iqPrint('${x.k}')">🖨 طباعة</button></div><div style="overflow:auto">${iqTable(list)}</div></div>`;
