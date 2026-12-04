@@ -13,6 +13,7 @@ body{margin:0;font-family:Tahoma,Arial,"Segoe UI",sans-serif;font-size:18px;back
 #side button{display:flex;justify-content:space-between;align-items:center;width:100%;margin:5px 0;padding:11px 12px;font-size:18px;font-family:inherit;border:0;border-radius:10px;background:#7a3d55;color:#fff;cursor:pointer;text-align:right}
 #side button.on{background:#e8b4c4;color:#3a1524;font-weight:bold}
 #side button.big{background:#d4a24c;color:#2b1a05;font-weight:bold;font-size:20px;padding:15px 12px}
+#side button.navg{background:#4a2132;font-size:16px;font-weight:bold;color:#f0d6de;padding:9px 10px;margin-top:12px;border:1px solid #8a4a63}
 #side .badge{background:#d33;color:#fff;border-radius:12px;padding:0 9px;font-size:15px}
 #main{flex:1;padding:18px 24px;min-width:0}
 h2{margin:0 0 14px;font-size:26px;color:#5a2a3c}
@@ -249,11 +250,23 @@ function nextBookingId(){S.cnt.b++;return 'B-'+pad(S.cnt.b,4)}
 
 /* ===== التنقل ===== */
 const NAV=[['home','الرئيسية'],['new','+ حجز جديد'],['search','🔍 بحث'],['bookings','الحجوزات'],['dresses','الفساتين'],['today','خروج وعودة'],['ledger','اليومية'],['alerts','التنبيهات'],['factory','أمر المصنع'],['store','تجهيز المخزن'],['cycle','🔄 دورة الفساتين'],['reqs','✏ طلبات التعديل'],['users','👥 المستخدمين والأكواد'],['mobsend','📲 إرسال للموبايل'],['expenses','المصروفات'],['salaries','المرتبات والسلف'],['faccounts','حسابات المصانع'],['rent','إيجار المحل'],['reports','التقارير'],['settings','الإعدادات والنسخ الاحتياطي']];
+const NAVG=[
+ ['التشغيل اليومي',[['home','الرئيسية'],['new','+ حجز جديد'],['bookings','الحجوزات'],['today','خروج وعودة'],['alerts','التنبيهات'],['dresses','الفساتين'],['search','🔍 بحث']]],
+ ['المخزن والمصنع',[['factory','أمر المصنع'],['store','تجهيز المخزن'],['cycle','🔄 دورة الفساتين'],['reqs','✏ طلبات التعديل']]],
+ ['الفلوس',[['ledger','اليومية'],['expenses','المصروفات'],['salaries','المرتبات والسلف'],['faccounts','حسابات المصانع'],['rent','إيجار المحل'],['reports','التقارير']]],
+ ['الإدارة',[['users','👥 المستخدمين والأكواد'],['mobsend','📲 إرسال للموبايل'],['settings','الإعدادات والنسخ الاحتياطي']]]
+];
+let navOpen={0:true,1:false,2:false,3:false};
+function navToggle(i){navOpen[i]=!navOpen[i];render()}
 let route='home',arg=null;
 function go(r,a){route=r;arg=a===undefined?null:a;location.hash=r;render();window.scrollTo(0,0)}
 function render(){
   const n=computeAlerts().filter(a=>a.lvl==='r').length;
-  $('#side').innerHTML=`<h1>${esc(S.settings.shop)}</h1>`+NAV.map(([k,l])=>`<button class="${k==='new'?'big':''} ${route===k?'on':''}" onclick="go('${k}')"><span>${l}</span>${k==='alerts'&&n?`<span class="badge">${n}</span>`:''}${k==='reqs'&&(S.reqs||[]).filter(r=>r.st==='new').length?`<span class="badge">${(S.reqs||[]).filter(r=>r.st==='new').length}</span>`:''}</button>`).join('');
+  $('#side').innerHTML=`<h1>${esc(S.settings.shop)}</h1>`+NAVG.map((g,gi)=>{
+    const open=navOpen[gi]||g[1].some(it=>it[0]===route);
+    const inner=g[1].map(([k,l])=>`<button class="${k==='new'?'big':''} ${route===k?'on':''}" onclick="go('${k}')"><span>${l}</span>${k==='alerts'&&n?`<span class="badge">${n}</span>`:''}${k==='reqs'&&(S.reqs||[]).filter(r=>r.st==='new').length?`<span class="badge">${(S.reqs||[]).filter(r=>r.st==='new').length}</span>`:''}</button>`).join('');
+    return `<button class="navg" onclick="navToggle(${gi})"><span>${open?'▾':'▸'} ${g[0]}</span></button>`+(open?inner:'');
+  }).join('');
   const v=VIEWS[route]||VIEWS.home;
   $('#main').innerHTML=backupBanner()+mobDue()+v();
   if(AFTER[route])AFTER[route]();
@@ -1182,7 +1195,7 @@ function bkStatus(){
   return '<span class="mut">غير مفعّل</span>';
 }
 /* ===== الإعدادات والنسخ الاحتياطي ===== */
-VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 29</span></h2>
+VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 30</span></h2>
  <div class="row" style="margin-bottom:10px"><button class="btn g" onclick="printGuide()">🖨 دليل التشغيل (صفحة واحدة للطباعة)</button></div>
  <div class="card"><h3 style="margin-top:0">نسخة احتياطية</h3><p>البيانات محفوظة على هذا الجهاز وفي هذا المتصفح فقط. اعمل نسخة كل يوم أو كل أسبوع واحفظها على فلاشة أو جوجل درايف. آخر نسخة: <b>${S.lastBackup?dd(S.lastBackup):'لم تُعمل'}</b></p>
  <button class="btn g xl" onclick="doBackup()">💾 حفظ نسخة احتياطية</button>
@@ -1400,4 +1413,4 @@ window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
 boot();
 </script>
 </body>
- </html>
+</html>
