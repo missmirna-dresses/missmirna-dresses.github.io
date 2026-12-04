@@ -488,18 +488,25 @@ async function bkLink(code){code=(code||'').trim();if(code.includes('#link='))co
 async function bkUnlink(){if(!await askConfirm('فصل الربط؟ هتفضل آخر نسخة محفوظة.','افصل','إلغاء','danger'))return;delete meta.sync;await persist();bk()}
 function bkLinkBox(){return meta.sync?`<button class="btn g" onclick="bkSync(true)">🔄 تحديث الآن</button>`:`<div class="mut" style="margin-top:8px">لو المحل بعتلك كود ربط، الصقه هنا عشان التحديث يبقى تلقائي:</div><input id="lk" placeholder="MM1:..." style="direction:ltr"><button class="btn y" onclick="bkLink($('#lk').value)">ربط</button>`}
 /* ===== الاستعلامات (خروج اليوم + فلتر تاريخ + بحث) ===== */
-let iqF={from:'',to:''},iqQ='';
+let iqF={from:'',to:''},iqQ='',iqD='';
 const IQS=[{k:'out',t:'خروج اليوم',h:'كل اللي خارج في الفترة المختارة'}];
 function iqRange(){const t=today();return{from:iqF.from||t,to:iqF.to||t}}
 function iqSet(k,v){iqF[k]=v;inq()}
 function iqToday(){const t=today();iqF={from:t,to:t};inq()}
 function iqClear(){iqF={from:'',to:''};inq()}
+function iqCodeHit(b,code){
+  const n=x=>String(x==null?'':x).replace(/[^\d]/g,'').replace(/^0+/,'');
+  const c=n(code);if(!c)return false;
+  return [b.dressId,effD(b)].some(x=>n(x)===c);
+}
+function iqQset(v){iqQ=v;inq();const e=document.getElementById('iqq');if(e){e.focus();try{e.setSelectionRange(v.length,v.length)}catch(_){}}}
+function iqDset(v){iqD=String(v||'').trim();inq();const e=document.getElementById('iqd');if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(_){}}}
 function iqList(k){
   const pc=meta.pc;if(!pc)return [];
-  const r=iqRange(),q=(iqQ||'').trim();
+  const r=iqRange(),q=(iqQ||'').trim(),dq=(iqD||'').trim();
   const ds={};pc.dresses.forEach(d=>ds[d.id]=d);
   return pc.bookings.filter(b=>{const d=String(b.out||'').slice(0,10);if(!d)return false;if(r.from&&d<r.from)return false;if(r.to&&d>r.to)return false;return true})
-    .filter(b=>!q||[b.name,b.phone,b.dressId,b.id,(ds[b.dressId]||{}).desc||''].join(' ').includes(q))
+    .filter(b=>dq?iqCodeHit(b,dq):(!q||[b.name,b.phone,b.dressId,b.id,(ds[b.dressId]||{}).desc||''].join(' ').includes(q)))
     .sort((a,b)=>String(a.out)<String(b.out)?-1:1);
 }
 function inqPrint(){window.print()}
@@ -513,8 +520,9 @@ function inq(){window._scr='inq';autoSync();
     <div style="flex:1;min-width:130px"><div class="mut">إلى تاريخ</div><input type="date" value="${r.to}" onchange="iqSet('to',this.value)"></div>
    </div>
    <div class="noprint" style="display:flex;gap:6px;margin-bottom:8px"><button class="btn w" onclick="iqToday()">النهاردة</button><button class="btn w" onclick="iqClear()">مسح الفلتر</button></div>
-   <div class="noprint" style="margin-bottom:8px"><input id="iqq" placeholder="بحث: اسم / تليفون / كود فستان / رقم حجز" value="${esc(iqQ)}" oninput="iqQ=this.value;const p=document.getElementById('iql');if(p)inq()"></div>`;
-  h+=`<div class="mut" style="margin-bottom:6px">من ${fd(r.from)} إلى ${fd(r.to)}${iqQ?' · بحث: '+esc(iqQ):''}</div>`;
+   <div class="noprint" style="margin-bottom:8px"><input id="iqq" placeholder="بحث: اسم / تليفون / كود فستان / رقم حجز" value="${esc(iqQ)}" oninput="iqQset(this.value)"></div>
+   <div class="noprint" style="display:flex;gap:6px;margin-bottom:8px;align-items:center"><input id="iqd" inputmode="numeric" placeholder="رقم الفستان (مثلاً 3)" value="${esc(iqD)}" style="flex:1" oninput="iqDset(this.value)"><button class="btn y" style="width:auto;white-space:nowrap" onclick="iqDset(document.getElementById('iqd').value)">🔎 بحث برقم الفستان</button>${iqD?`<button class="btn w" style="width:auto" onclick="iqDset('')">✖</button>`:''}</div>`;
+  h+=`<div class="mut" style="margin-bottom:6px">من ${fd(r.from)} إلى ${fd(r.to)}${iqQ?' · بحث: '+esc(iqQ):''}${iqD?' · رقم الفستان: '+esc(iqD):''}</div>`;
   IQS.forEach(x=>{
     const list=iqList(x.k);
     h+=`<h4 style="margin:10px 0 4px">${x.t} (${list.length})</h4><div class="mut" style="margin-bottom:6px">${x.h}</div><div id="iql">`;
