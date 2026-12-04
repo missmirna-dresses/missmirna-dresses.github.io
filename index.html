@@ -23,7 +23,7 @@ input[type=date]{min-width:0}
 .wrap div[style*="flex:1"]{min-width:0}
 label{display:block;font-size:16px;color:#4a5f7a;margin:10px 0 3px}
 .bad{border:2px solid #b3261e!important;background:#fff5f5!important}
-.wrap{padding:12px 14px}
+.wrap{padding:12px 14px 96px}
 .dc{display:flex;gap:12px;background:#fff;border-radius:16px;box-shadow:0 1px 4px #0002;margin:10px 0;padding:8px;align-items:center}
 .dc img,.dc .ph{width:84px;height:110px;object-fit:cover;border-radius:8px;background:#e6edf7;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:#a88}
 .mut{color:#6b7a90;font-size:15px}
@@ -77,13 +77,12 @@ label{color:#6b6152}
 #hbar button.h:active{background:#0B4A42}
 #hbar button[disabled]{opacity:.38;box-shadow:none;transform:none}
 #hbar button.cur{background:#0B4A42;border-color:#0B4A42;box-shadow:inset 0 -4px 0 #C9A227}
-.pmenu{background:#fff;border:1px solid #EFE5D5;border-radius:16px;overflow:hidden;box-shadow:0 1px 5px #0001;margin:10px 0}
-.pmrow{display:flex;align-items:center;gap:10px;padding:15px 14px;border-bottom:1px solid #F2EBE1;font-size:19px;font-weight:700;color:#0F5F55;min-height:58px}
-.pmrow:active{background:#EEF4F1}
-.pmrow:last-child{border-bottom:0}
-.pmrow span{flex:1;text-align:right}
-.pmrow svg{flex:none;color:#0F5F55}
-.pmch{color:#C9A227;font-size:24px;font-weight:700}
+.pmenu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.pmbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#0F5F55;color:#fff;border-radius:22px;padding:12px 8px;aspect-ratio:1/1;box-shadow:0 4px 12px rgba(15,95,85,.26)}
+.pmbtn:active{transform:scale(.985);background:#0B4A42}
+.pmico{width:64px;height:64px;border-radius:20px;background:#FBF7F0;display:flex;align-items:center;justify-content:center;flex:none;color:#0F5F55;box-shadow:inset 0 -2px 0 #E8DFCF}
+.pmbtn span{flex:none;text-align:center;font-size:19px;font-weight:800;letter-spacing:.2px}
+.pmbtn .pmch{display:none}
 #hbar .bdg{display:none;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:11px;background:#b3261e;color:#fff;font-size:13px;font-weight:700;padding:0 5px;margin-inline-start:2px}
 .ptiles{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
 .ptile{background:#fff;border:1px solid #EFE5D5;border-radius:18px;padding:14px 13px;text-align:right;font-size:17px;font-weight:bold;color:#241f1a;box-shadow:0 2px 10px rgba(74,56,22,.07);display:flex;align-items:center;gap:12px}
@@ -101,11 +100,56 @@ body.vb .ptiles{grid-template-columns:1fr}
 body.vb .ptile{display:flex;align-items:center;gap:12px;text-align:right;padding:14px 12px;font-size:17px}
 body.vb .ptile b{font-size:22px;margin:0}
 </style>
+<style id="pui2">
+header{background:linear-gradient(180deg,#13695C 0%,#0B4A42 100%)!important;border-bottom:3px solid #C9A227;box-shadow:0 3px 12px rgba(11,74,66,.28)}
+header b{letter-spacing:.3px}
+.btn{background:linear-gradient(180deg,#14705F 0%,#0B4A42 100%);border-radius:18px;font-size:20px;font-weight:800;padding:17px 16px;box-shadow:0 3px 10px rgba(11,74,66,.22)}
+.btn:active{transform:scale(.985)}
+.btn.g{background:linear-gradient(180deg,#2E8B57 0%,#226B41 100%)}
+.btn.y{background:linear-gradient(180deg,#D9B33A 0%,#B8901D 100%);color:#241f1a;box-shadow:0 3px 10px rgba(184,144,29,.28)}
+.btn.w{background:#fff;color:#0B4A42;border:2px solid #0F5F55;box-shadow:0 2px 8px rgba(15,95,85,.10)}
+.btn.r{background:linear-gradient(180deg,#C3352A 0%,#8E231B 100%);color:#fff;box-shadow:0 3px 10px rgba(142,35,27,.28)}
+.dc{border-radius:18px;box-shadow:0 3px 12px rgba(74,56,22,.09)}
+.kp div{background:linear-gradient(180deg,#fff 0%,#FBF7F0 100%);border:1px solid #EFE5D5;border-radius:18px;box-shadow:0 3px 10px rgba(74,56,22,.08)}
+.kp div{display:flex;flex-direction:column;align-items:center;gap:5px}
+.kp b{display:flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:50%;background:#EAF1EF;border:2px solid #C9A227;color:#0B4A42;font-size:26px;margin:0}
+#hbar button{background:linear-gradient(180deg,#14705F 0%,#0B4A42 100%)!important;border-color:#0B4A42!important;box-shadow:0 2px 8px rgba(11,74,66,.22)!important}
+#hbar button.cur{background:linear-gradient(180deg,#0B4A42 0%,#07332D 100%)!important;box-shadow:inset 0 -4px 0 #C9A227,0 2px 8px rgba(11,74,66,.28)!important}
+.pmbtn{background:linear-gradient(180deg,#14705F 0%,#0B4A42 100%);box-shadow:0 4px 14px rgba(11,74,66,.26)}
+#fhome{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:62px;height:62px;border-radius:50%;border:3px solid #C9A227;background:linear-gradient(180deg,#14705F 0%,#0B4A42 100%);color:#fff;display:flex;align-items:center;justify-content:center;z-index:40;box-shadow:0 6px 18px rgba(11,74,66,.38)}
+#fhome:active{transform:scale(.94)}
+@media print{#fhome{display:none!important}}
+</style>
+<style id="pv">
+/* (أ) كل مربع بلونه */
+body.pvA .pmbtn:nth-child(1){background:linear-gradient(180deg,#14705F 0%,#0B4A42 100%)}
+body.pvA .pmbtn:nth-child(2){background:linear-gradient(180deg,#D9B33A 0%,#B8901D 100%);color:#241f1a}
+body.pvA .pmbtn:nth-child(3){background:linear-gradient(180deg,#8B4762 0%,#6A3149 100%)}
+body.pvA .pmbtn:nth-child(4){background:linear-gradient(180deg,#35895C 0%,#22613F 100%)}
+body.pvA .pmbtn:nth-child(5){background:linear-gradient(180deg,#9A7A55 0%,#7A5C3B 100%)}
+body.pvA .pmbtn:nth-child(6){background:linear-gradient(180deg,#2A6E7A 0%,#1B4E57 100%)}
+body.pvA .pmbtn:nth-child(2) .pmico{color:#8A6A10}
+/* (ب) مربعات كريمي بأطراف وأيقونات ملونة */
+body.pvB .pmbtn{background:#fff;color:#0B4A42;border:3px solid #0F5F55;box-shadow:0 3px 10px rgba(74,56,22,.10)}
+body.pvB .pmbtn .pmico{background:#FBF7F0;box-shadow:inset 0 -2px 0 #EFE5D5}
+body.pvB .pmbtn:nth-child(1){border-color:#0F5F55}body.pvB .pmbtn:nth-child(1) .pmico{color:#0F5F55}
+body.pvB .pmbtn:nth-child(2){border-color:#C9A227}body.pvB .pmbtn:nth-child(2) .pmico{color:#B8901D}
+body.pvB .pmbtn:nth-child(3){border-color:#7A3D55}body.pvB .pmbtn:nth-child(3) .pmico{color:#7A3D55}
+body.pvB .pmbtn:nth-child(4){border-color:#2E7D4F}body.pvB .pmbtn:nth-child(4) .pmico{color:#2E7D4F}
+body.pvB .pmbtn:nth-child(5){border-color:#8A6B4F}body.pvB .pmbtn:nth-child(5) .pmico{color:#8A6B4F}
+body.pvB .pmbtn:nth-child(6){border-color:#2A6E7A}body.pvB .pmbtn:nth-child(6) .pmico{color:#2A6E7A}
+/* (ج) تركواز هادي بلونين وأيقونات دهبي */
+body.pvC .pmbtn:nth-child(odd){background:linear-gradient(180deg,#17685C 0%,#12564C 100%)}
+body.pvC .pmbtn:nth-child(even){background:linear-gradient(180deg,#12564C 0%,#0C4038 100%)}
+body.pvC .pmbtn .pmico{background:#F7EFD9;color:#B8901D;box-shadow:inset 0 -2px 0 #E8D9AE;border:2px solid #C9A227}
+body.pvC .pmbtn span{color:#FBF7F0}
+</style>
 </head>
-<body>
+<body class="pvA">
 <header style="flex-wrap:wrap"><b><span style="display:inline-block;width:36px;height:36px;border-radius:50%;background:#fff;color:#1B7A6E;text-align:center;line-height:36px;margin-left:10px;font-weight:bold;font-size:18px">م</span>ميس ميرنا</b><span id="cnt"></span><div id="dmb" style="width:100%"></div></header>
 <div id="hbar"><button id="hbk" onclick="goBack()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><span>رجوع</span></button><button class="h" onclick="hub()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M6.5 9.8V20h11V9.8"/></svg><span>الرئيسية</span></button><button onclick="alertsScr()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15V10a6 6 0 1 0-12 0v5l-1.6 2.4h15.2L18 15z"/><path d="M9.6 20a2.6 2.6 0 0 0 4.8 0"/></svg><span>التنبيهات</span><span id="hbn" class="bdg"></span></button></div>
 <div id="v"></div>
+<button id="fhome" onclick="hub()" aria-label="الرئيسية"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M6.5 9.8V20h11V9.8"/></svg></button>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
@@ -136,6 +180,17 @@ function home(){const r=meta.role;
   if(meta.home==='store'||location.hash==='#store')return store();
   hub()}
 const SV=(d,extra)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:28px;height:28px;display:block;margin:0 auto 6px" ${extra||''}>${d}</svg>`;
+
+const ICO2={
+ tak:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><rect x="10" y="21" width="28" height="19" rx="5" fill="currentColor" opacity=".18"/><rect x="10" y="21" width="28" height="19" rx="5" stroke="currentColor" stroke-width="2.4"/><path d="M16 21v-5a8 8 0 0 1 16 0v5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="30" r="3" fill="currentColor"/></svg>',
+ bk:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><rect x="7" y="11" width="34" height="30" rx="6" fill="currentColor" opacity=".16"/><rect x="7" y="11" width="34" height="30" rx="6" stroke="currentColor" stroke-width="2.6"/><rect x="7" y="11" width="34" height="9" rx="4.5" fill="currentColor"/><circle cx="16" cy="27" r="2.4" fill="currentColor"/><circle cx="24" cy="27" r="2.4" fill="currentColor"/><circle cx="32" cy="27" r="2.4" fill="currentColor"/><circle cx="16" cy="34" r="2.4" fill="currentColor"/><circle cx="24" cy="34" r="2.4" fill="currentColor"/></svg>',
+ dress:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><path d="M24 8v4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="7" r="2.6" fill="currentColor"/><path d="M24 12c-3 0-5 2-6 4l-3 6 4 2-6 16h22l-6-16 4-2-3-6c-1-2-3-4-6-4z" fill="currentColor" opacity=".18"/><path d="M24 12c-3 0-5 2-6 4l-3 6 4 2-6 16h22l-6-16 4-2-3-6c-1-2-3-4-6-4z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+ search:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><rect x="7" y="8" width="24" height="30" rx="5" fill="currentColor" opacity=".16"/><rect x="7" y="8" width="24" height="30" rx="5" stroke="currentColor" stroke-width="2.4"/><path d="M12 16h14M12 22h14M12 28h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="30" r="7.5" fill="#FBF7F0" stroke="currentColor" stroke-width="2.8"/><path d="M37.5 35.5L42 40" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',
+ clock:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><path d="M8 18l16-9 16 9v4H8z" fill="currentColor" opacity=".22"/><path d="M8 18l16-9 16 9" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="11" y="20" width="26" height="18" rx="4" fill="currentColor" opacity=".16"/><rect x="11" y="20" width="26" height="18" rx="4" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="29" r="6.5" fill="#FBF7F0" stroke="currentColor" stroke-width="2.6"/><path d="M24 25.5V29l2.6 1.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ chart:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><rect x="7" y="26" width="8" height="14" rx="2.5" fill="currentColor" opacity=".35"/><rect x="20" y="17" width="8" height="23" rx="2.5" fill="currentColor" opacity=".6"/><rect x="33" y="9" width="8" height="31" rx="2.5" fill="currentColor"/><path d="M6 42h36" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ store:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><path d="M9 20h30v19a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" fill="currentColor" opacity=".16"/><path d="M9 20h30v19a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="2.4"/><path d="M6 20l3-10h30l3 10a5 5 0 0 1-9 1.5A5 5 0 0 1 24 22a5 5 0 0 1-9-.5A5 5 0 0 1 6 20z" fill="currentColor" opacity=".85"/><rect x="19" y="28" width="10" height="13" rx="2" fill="currentColor"/></svg>'
+};
+
 const ICO={
  cal:SV('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>'),
  dress:SV('<path d="M12 7.5a2.2 2.2 0 1 1 2.2-2.2"/><path d="M12 7.5v2"/><path d="M3.5 20.5L12 9.5l8.5 11z"/>'),
@@ -158,12 +213,13 @@ function hub(){window._scr='hub';autoSync();
    <div class="kp"><div role="button" onclick="tday('out')" style="cursor:pointer"><b>${o}</b>خارجة النهاردة</div><div role="button" onclick="tday('ret')" style="cursor:pointer"><b>${r}</b>راجعة</div><div role="button" onclick="tday('late')" style="cursor:pointer"><b>${l}</b>متأخر</div></div>
    <button class="btn y" style="font-size:22px;padding:20px 16px;text-align:right;border-radius:18px" onclick="edit(null)"><span style="display:inline-flex;align-items:center;gap:10px">${ICO.cam}صوّر فستان جديد</span><small style="display:block;font-size:14px;font-weight:normal;margin-top:4px">صوّره، اكتب نوعه ولونه، وخد الكود لوحده</small></button>
    <div class="pmenu">
-     <div class="pmrow" onclick="bk()">${ICO.cal}<span>دفتر الخروج</span><b class="pmch">‹</b></div>
-     <div class="pmrow" onclick="list()">${ICO.dress}<span>الفساتين</span><b class="pmch">‹</b></div>
-     <div class="pmrow" onclick="inq()">${ICO.search}<span>الاستعلامات</span><b class="pmch">‹</b></div>
-     <div class="pmrow" onclick="sched()">${ICO.clock}<span>استلامات النهاردة</span><b class="pmch">‹</b></div>
-     <div class="pmrow" onclick="nums()">${ICO.chart}<span>الأرقام</span><b class="pmch">‹</b></div>
-     <div class="pmrow" onclick="store()">${ICO.store}<span>المخزن</span><b class="pmch">‹</b></div>
+     <div class="pmbtn" onclick="bk()"><div class="pmico">${ICO2.bk}</div><span>دفتر الخروج</span><b class="pmch">‹</b></div>
+     <div class="pmbtn" onclick="list()"><div class="pmico">${ICO2.dress}</div><span>الفساتين</span><b class="pmch">‹</b></div>
+     <div class="pmbtn" onclick="inq()"><div class="pmico">${ICO2.search}</div><span>الاستعلامات</span><b class="pmch">‹</b></div>
+     <div class="pmbtn" onclick="sched()"><div class="pmico">${ICO2.clock}</div><span>استلامات النهاردة</span><b class="pmch">‹</b></div>
+     <div class="pmbtn" onclick="nums()"><div class="pmico">${ICO2.chart}</div><span>الأرقام</span><b class="pmch">‹</b></div>
+     <div class="pmbtn" onclick="store()"><div class="pmico">${ICO2.store}</div><span>المخزن</span><b class="pmch">‹</b></div>
+     <div class="pmbtn" onclick="takwid()"><div class="pmico">${ICO2.tak}</div><span>تكويد</span><b class="pmch">‹</b></div>
    </div>
    <h3 style="margin:14px 2px 4px;font-size:18px">النهاردة</h3>
    ${rows||'<div class="mut" style="margin:8px 2px">'+(X?'مفيش حاجة النهاردة ✔':'لسه مفيش بيانات من المحل. دوس تحديث.')+'</div>'}
@@ -732,7 +788,38 @@ async function saveD(again){
   if(meta.sync&&(isOwner()||meta.role==='store')){const x=cur,op={id:'dr-'+x.uid+'-'+x.mod,k:'dress',dress:{uid:x.uid,mod:'',code:x.code||'',old:x.old,desc:x.desc,type:x.type,color:x.color,rent:x.rent||'',sale:x.sale||'',notes:x.notes,qty:x.qty||1,photo:await thumbOf(x.photo,500,0.55)}};meta.q=(meta.q||[]).filter(o=>!(o.k==='dress'&&o.dress.uid===x.uid));if(op.dress.photo&&JSON.stringify(op).length>45000)op.dress.photo='';meta.q.push(op);await persist();flushQ().then(()=>persist())}if(again)edit(null);else if(!wasNew)list();else codeDone(cur);
 }
 async function delD(){if(!await askConfirm('حذف الفستان؟','احذف','إلغاء','danger'))return;D=D.filter(d=>d.uid!==cur.uid);await persist();list()}
-function build(){return {app:'dokkan-elfarah-mobile',v:1,at:new Date().toISOString(),dev:{id:meta.dev,name:meta.name||''},types:types(),dresses:D.map(d=>({uid:d.uid,mod:d.mod||'',loc:d.loc||'',code:d.code||'',qty:d.qty||1,old:d.old,desc:d.desc,type:d.type||'',color:d.color,rent:d.rent,sale:d.sale,notes:d.notes,by:d.by||'',photo:d.photo}))}}
+
+/* ===== تكويد (أسعار الفساتين، مقفول بكلمة سر) ===== */
+function takwid(){
+  window._scr='takwid';
+  if(!meta.takOK){
+    $('#v').innerHTML=`<div class="wrap"><h3>🔒 التكويد</h3>
+     <div class="dc" style="display:block;padding:14px">
+      <div style="font-size:17px;line-height:1.6">القسم ده لصاحب المحل بس. سعر كل فستان بيتسجل هنا، ومش بيظهر في أي شاشة تانية ولا في الطباعة.</div>
+      <input id="tkp" type="password" inputmode="numeric" placeholder="كلمة السر" style="margin-top:10px" onkeydown="if(event.key==='Enter')takOpen()">
+      <button class="btn g" onclick="takOpen()">فتح</button></div>
+     <button class="btn w" onclick="hub()">رجوع</button></div>`;
+    return;
+  }
+  const L=D.slice().sort((a,b)=>String(lbl(a))<String(lbl(b))?-1:1);
+  $('#v').innerHTML=`<div class="wrap"><h3>🔒 التكويد — سعر كل فستان</h3>
+   <div class="mut" style="margin-bottom:8px">الأسعار سرية: مش بتظهر في شاشة تانية ولا بتطبع.</div>
+   ${L.length?L.map(d=>`<div class="dc"><div style="flex:1"><b style="font-size:19px">${esc(lbl(d)||'بدون كود')}</b><div class="mut">${esc(d.type||'')} ${esc(d.color||'')}</div></div>
+     <input inputmode="numeric" value="${d.cost||''}" placeholder="السعر" style="width:120px" onchange="takSet('${d.uid}',this.value)"></div>`).join(''):'<div class="mut">لسه مفيش فساتين على الموبايل.</div>'}
+   <div class="dc" style="display:block"><div class="mut">تغيير كلمة السر</div><input id="tkn" type="password" inputmode="numeric" placeholder="كلمة سر جديدة"><button class="btn y" onclick="takPin()">حفظ كلمة السر</button></div>
+   <button class="btn w" onclick="meta.takOK=false;persist();hub()">🔒 اقفل وارجع</button></div>`;
+  window.scrollTo(0,0);
+}
+function takOpen(){const v=(document.getElementById('tkp')||{}).value||'';const pin=String(meta.takwidPin||'2000');
+  if(String(v).trim()!==pin){msgBox('كلمة السر غلط.');return}
+  meta.takOK=true;persist();takwid();toast('اتفتح التكويد')}
+function takSet(uid,v){const d=D.find(x=>x.uid===uid);if(!d)return;
+  d.cost=Math.max(0,Number(String(v).replace(/[^\d.]/g,''))||0);d.mod=new Date().toISOString();persist();toast('اتحفظ السعر')}
+function takPin(){const v=(document.getElementById('tkn')||{}).value||'';
+  if(String(v).trim().length<4){msgBox('كلمة السر 4 أرقام على الأقل.');return}
+  meta.takwidPin=String(v).trim();persist();toast('اتغيرت كلمة السر')}
+
+function build(){return {app:'dokkan-elfarah-mobile',v:1,at:new Date().toISOString(),dev:{id:meta.dev,name:meta.name||''},types:types(),dresses:D.map(d=>({uid:d.uid,mod:d.mod||'',loc:d.loc||'',code:d.code||'',qty:d.qty||1,old:d.old,desc:d.desc,type:d.type||'',color:d.color,rent:d.rent,sale:d.sale,notes:d.notes,by:d.by||'',photo:d.photo,cost:d.cost||0}))}}
 async function exportFile(){
   if(!D.length)return msgBox('مفيش فساتين تتبعت');
   const name='فساتين-'+(meta.name?meta.name+'-':'')+today()+'.txt';
@@ -985,4 +1072,4 @@ boot();
 </script>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-  </html>
+</html>
