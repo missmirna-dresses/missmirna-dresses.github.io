@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}
-:root{--pri:#1B7A6E;--pri2:#14655C;--top:#2A8C7F;--bg:#F7F5EF;--bd:#E8E4DA;--gold:#C9A227;--mut:#6B7280}
+:root{--pri:#0F5F55;--pri2:#0B4A42;--top:#14655C;--bg:#FBF7F0;--bd:#EFE5D5;--gold:#C9A227;--mut:#7D7466}
 body{margin:0;font-family:Tahoma,Arial,"Segoe UI",sans-serif;font-size:15px;background:var(--bg);color:#22201d;height:100vh;overflow:hidden}
 #app{display:flex;height:100vh}
 #side{width:240px;background:var(--pri);color:#fff;padding:10px 8px;height:100vh;max-height:100vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.55) transparent;flex:none}
@@ -29,7 +29,7 @@ body{margin:0;font-family:Tahoma,Arial,"Segoe UI",sans-serif;font-size:15px;back
 h2{margin:0 0 10px;font-size:19px;color:var(--pri2)}
 h3{margin:12px 0 6px;color:var(--pri2);font-size:16px}
 .chk{display:block;margin:5px 0;font-size:14px}.chk input{width:auto;margin-left:6px}
-.card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:10px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(74,56,22,.07);margin-bottom:10px}
 .btn{font-family:inherit;font-size:14px;border:0;border-radius:8px;padding:9px 14px;background:var(--pri);color:#fff;cursor:pointer;margin:2px}
 .btn:hover{background:var(--pri2)}
 .btn.g{background:#2E7D32}.btn.r{background:#B3261E}.btn.y{background:var(--gold);color:#2b1a05}.btn.w{background:#fff;color:var(--pri2);border:1px solid var(--bd)}
@@ -44,7 +44,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:0 0 2px}
 .f{margin-bottom:4px}
 table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
 th,td{border-bottom:1px solid #F0EDE6;padding:6px 8px;text-align:right;vertical-align:middle}
-th{background:#EEF3F1;color:var(--pri2);font-size:13px;position:sticky;top:0;z-index:2}
+th{background:#F2ECE1;color:var(--pri2);font-size:13px;position:sticky;top:0;z-index:2}
 tr:nth-child(even) td{background:#FAFBFC}
 tr.warn td{background:#FDECEA}
 .tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;color:#fff;background:#888}
@@ -1994,7 +1994,7 @@ function bkStatus(){
   return '<span class="mut">غير مفعّل</span>';
 }
 /* ===== الإعدادات والنسخ الاحتياطي ===== */
-VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 33</span></h2>
+VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 46</span></h2>
  <div class="row" style="margin-bottom:10px"><button class="btn g" onclick="printGuide()">🖨 دليل التشغيل (صفحة واحدة للطباعة)</button></div>${pwCard()}
  <div class="card"><h3 style="margin-top:0">نسخة احتياطية</h3><p>البيانات محفوظة على هذا الجهاز وفي هذا المتصفح فقط. اعمل نسخة كل يوم أو كل أسبوع واحفظها على فلاشة أو جوجل درايف. آخر نسخة: <b>${S.lastBackup?dd(S.lastBackup):'لم تُعمل'}</b></p>
  <button class="btn g xl" onclick="doBackup()">💾 حفظ نسخة احتياطية</button>
@@ -2217,4 +2217,4 @@ boot();
 <button class="fab" title="الرئيسية" onclick="go('home')">⌂</button>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
- </html>
+</html>
