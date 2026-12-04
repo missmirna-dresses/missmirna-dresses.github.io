@@ -520,6 +520,7 @@ function mobBuild(oo){
     if(b.outDress&&b.outDress!==b.dressId)x.outDress=b.outDress;
     if(o.phones){x.phone=b.phone||'';x.phone2=b.phone2||''}if(o.money)x.rem=Math.max(0,remOf(b));
     if((b.addons||[]).length)x.addons=(b.addons||[]).filter(a=>String(a.n||'').trim()||num(a.a)).map(a=>({n:a.n||'',a:num(a.a)}));
+    if(b.m&&(b.m.c||b.m.w||b.m.s||b.m.r||b.m.l))x.m={c:b.m.c||'',w:b.m.w||'',s:b.m.s||'',r:b.m.r||'',l:b.m.l||''};
     return x});
   const since=addDays(t,-150);
   const perf=S.bookings.filter(b=>String(b.out||'')>=since).map(b=>({id:b.id,g:(String(b.girl||'').trim())||'بدون اسم',dr:b.dressId||'',d:b.out||'',n:b.name||'',h:b.handed?1:0,r:((b.payments||[]).length||num(paidOf(b))>0)?1:0}));
@@ -898,7 +899,7 @@ VIEWS.new=()=>{
     <div class="f" ${b.type==='sale'?'hidden':''}><label>عدد الأيام</label><input id="n_days" type="number" min="0" value="${b.ret?diffDays(b.out,b.ret):''}" oninput="datesChanged('days')"></div>
     <div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
     <div class="f"><label>${b.type==='sale'?'سعر البيع':'سعر الإيجار'}</label><input id="n_price" type="number" value="${esc(b.price)}" oninput="sums()"></div>
-    <div class="f"><label>${b.id?'المدفوع حتى الآن':'عربون'}</label><input id="n_paid" type="number" value="${b.id?paidOf(b):esc(b.paidNow)}" ${b.id?'disabled':''} oninput="sums()">${b.id?'<div class="mut">للتعديل استخدم "دفعة" من دفتر الخروج</div>':''}</div>
+    <div class="f"><label>${b.id?'المدفوع حتى الآن':'المدفوع'}</label><input id="n_paid" type="number" value="${b.id?paidOf(b):esc(b.paidNow)}" ${b.id?'disabled':''} oninput="sums()">${b.id?'<div class="mut">للتعديل استخدم "دفعة" من دفتر الخروج</div>':''}</div>
     <div class="f"><label>طريقة الدفع</label><select id="n_pm" ${b.id?'disabled':''}>${PMS.map(m=>`<option ${m===b.pm?'selected':''}>${m}</option>`).join('')}</select></div>
     <div class="f"><label>الباقي</label><input id="n_rem" readonly style="background:#f3e6ea;font-weight:bold"></div></div>
     <div class="f"><label>تأمين (اختياري)</label><input id="n_dep" type="number" value="${esc(b.deposit)}"></div>
@@ -915,15 +916,17 @@ VIEWS.new=()=>{
     <div class="f" id="n_bodyp" ${b.body.on?'':'hidden'}><label>سعر البدي (إضافة على سعر الفستان)</label><input id="n_bprice" type="number" value="${esc(b.body.price)}" oninput="sums()"></div>
     <label id="n_barr" style="display:${b.body.on?'flex':'none'};gap:8px;align-items:center;font-size:17px;margin:0"><input type="checkbox" id="n_barrived" style="width:22px;height:22px" ${b.body.arrived?'checked':''}> البدي وصل</label></div>
    <h3>المقاسات والتعديل</h3>
-   <div class="grid">
-     <div class="f"><label>التعديل المطلوب</label><select id="m_alt"><option value="">بدون تعديل</option>${['تضييق الفستان','توسيع','تضييق الكم'].map(a=>`<option ${b.m.alt===a?'selected':''}>${a}</option>`).join('')}</select></div>
-     <div class="f"><label>المقاس (جنب التعديل)</label><input id="m_altsize" value="${esc(b.m.altSize||'')}" placeholder="مثلاً 38 أو 5 سم"></div>
-     <div class="f"><label>قيمة التعديل (إضافة على سعر الفستان)</label><input id="m_adj" type="number" value="${esc(adjOf(b).a==null?'':adjOf(b).a)}" oninput="adjSet('a',this.value)" placeholder="مثلاً 150"></div>
-     <div class="f"><label>بيان التعديل (يطلع في الإيصال)</label><input id="m_adjn" value="${esc(adjOf(b).n||'')}" oninput="adjSet('n',this.value)" placeholder="مثلاً: تضييق الوسط"></div>
-   </div>
-   <details style="margin:4px 0 6px"><summary class="mut" style="cursor:pointer">مقاسات إضافية (اختياري)</summary>
-   <div class="grid" style="margin-top:6px"><div class="f"><label>الصدر</label><input id="m_c" value="${esc(b.m.c)}"></div><div class="f"><label>الوسط</label><input id="m_w" value="${esc(b.m.w)}"></div><div class="f"><label>الكتف</label><input id="m_s" value="${esc(b.m.s)}"></div><div class="f"><label>دوران الكم</label><input id="m_r" value="${esc(b.m.r)}"></div><div class="f"><label>طول الكم</label><input id="m_l" value="${esc(b.m.l)}"></div></div>
-   </details>
+   <div class="f" style="margin:2px 0 4px"><label style="font-weight:bold;color:var(--pri2)">التعديلات المطلوبة — تضييق أو زيادة (تقدر تضيف أكتر من تعديل)</label></div>
+   ${((b.addons&&b.addons.length)?b.addons:[{t:'in',p:'',v:'',n:'',a:''}]).map((x,i)=>`<div style="display:grid;grid-template-columns:1.1fr 1.5fr .8fr .9fr auto;gap:8px;align-items:end;margin-bottom:8px;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:8px">
+     <div class="f"><label>النوع</label><select id="adj_t${i}" onchange="adjRow(${i},'t',this.value)"><option value="in" ${(x.t||'in')==='in'?'selected':''}>تضييق</option><option value="out" ${x.t==='out'?'selected':''}>زيادة</option></select></div>
+     <div class="f"><label>المكان / البيان</label><input id="adj_p${i}" value="${esc(x.p||'')}" placeholder="الوسط، الكم، الصدر..." oninput="adjRow(${i},'p',this.value)"></div>
+     <div class="f"><label>القيمة (سم)</label><input id="adj_v${i}" inputmode="decimal" value="${esc(x.v||'')}" placeholder="2" oninput="adjRow(${i},'v',this.value)"></div>
+     <div class="f"><label>المبلغ</label><input id="adj_a${i}" type="number" value="${esc((x.a==null||x.a==='')?'':x.a)}" placeholder="0" oninput="adjRow(${i},'a',this.value)"></div>
+     <div class="f"><button class="btn sm w" type="button" onclick="adjDel(${i})" style="margin-bottom:2px">حذف</button></div>
+   </div>`).join('')}
+   <button class="btn sm" type="button" onclick="adjAdd()" style="margin-bottom:8px">＋ تعديل تاني</button>
+   <div class="f" style="margin:6px 0 4px"><label style="font-weight:bold;color:var(--pri2)">المقاسات (اختياري — اكتبها براحتك)</label></div>
+   <div class="grid" style="margin-bottom:8px"><div class="f"><label>الصدر</label><input id="m_c" value="${esc(b.m.c)}"></div><div class="f"><label>الوسط</label><input id="m_w" value="${esc(b.m.w)}"></div><div class="f"><label>الكتف</label><input id="m_s" value="${esc(b.m.s)}"></div><div class="f"><label>دوران الكم</label><input id="m_r" value="${esc(b.m.r)}"></div><div class="f"><label>طول الكم</label><input id="m_l" value="${esc(b.m.l)}"></div></div>
    <div class="f"><label>تعديلات / ملاحظات</label><input id="n_notes" value="${esc(b.notes)}"></div>
    ${(b.id||!arg||!arg.old)?'':`<div class="card" style="background:#FBF3D9;border:1px solid var(--gold)"><h3 style="margin-top:0">بيانات الإيصال القديم</h3><div class="grid"><div class="f"><label>تاريخ الإيصال القديم</label><input id="n_odate" class="dt" inputmode="numeric" placeholder="31/12/2026" value="${ddv(b.odate)}" oninput="dtAuto(this)" onblur="dtFix(this)"></div><div class="f"><label>رقم الإيصال القديم</label><input id="n_onum" inputmode="numeric" placeholder="مثلاً 57" value="${esc(b.onum||'')}"></div></div><label style="display:flex;gap:8px;align-items:center;font-size:18px"><input type="checkbox" id="n_oold" style="width:22px;height:22px" ${b.oold?'checked':''}> حجز قديم، اتسلم ورجع</label><div class="mut">اكتب في خانة "عربون" كل المبلغ اللي اتدفع فعلاً. المبلغ هيتسجل في اليومية بتاريخ الإيصال القديم، مش النهارده.</div></div>`}
    <div id="n_sum" class="card" style="background:#f7ecf0"></div>
@@ -988,6 +991,7 @@ function readDraft(){
   b.body={on:$('#n_body').checked,price:g('n_bprice'),arrived:$('#n_barrived')?$('#n_barrived').checked:false};
   b.m={c:g('m_c'),w:g('m_w'),s:g('m_s'),r:g('m_r'),l:g('m_l'),alt:($('#m_alt')?$('#m_alt').value:''),altSize:($('#m_altsize')?$('#m_altsize').value:'')};b.notes=g('n_notes');
   b.outDress=(document.getElementById('n_outdress')?g('n_outdress'):(b.outDress||''))||'';
+  adjSync();
   if(!b.id){b.odate=dISO(g('n_odate'));b.onum=g('n_onum');b.oold=!!($('#n_oold')&&$('#n_oold').checked)}
 }
 async function girlPick(el){
@@ -999,6 +1003,10 @@ async function girlPick(el){
   el.value=v;
 }
 function adjSet(k,v){draft=draft||{};draft.addons=draft.addons||[];draft.addons[0]=draft.addons[0]||{n:'',a:''};draft.addons[0][k]=v;sums()}
+function adjSync(){if(!draft||!draft.addons)return;draft.addons.forEach(x=>{const k=(x.t==='out'?'زيادة':'تضييق');const p=[k,(x.p||'').trim(),(String(x.v||'').trim()?String(x.v).trim()+' سم':'')].filter(Boolean).join(' ');x.n=p})}
+function adjRow(i,k,v){draft.addons=draft.addons||[];draft.addons[i]=draft.addons[i]||{n:'',a:'',t:'in'};draft.addons[i][k]=v;adjSync();sums()}
+function adjAdd(){readDraft();draft.addons=draft.addons||[];draft.addons.push({t:'in',p:'',v:'',n:'',a:''});render()}
+function adjDel(i){readDraft();if(draft.addons)draft.addons.splice(i,1);render()}
 function adAdd(){readDraft();draft.addons=draft.addons||[];draft.addons.push({n:'',a:''});render()}
 function adDel(i){readDraft();if(draft.addons)draft.addons.splice(i,1);render()}
 function adSet(i,k,v){if(!draft.addons)draft.addons=[];draft.addons[i]=draft.addons[i]||{n:'',a:''};draft.addons[i][k]=v;sums()}
@@ -1533,7 +1541,7 @@ function woCard(b,one){const d=dressById(b.dressId)||{},m=b.m||{},rt=b.type==='r
   <div><b>تاريخ الخروج:</b> ${dd(b.out)}${rt&&b.ret?' · <b>العودة:</b> '+dd(b.ret):''}</div>
   <div><b>بدي:</b> ${b.body&&b.body.on?(b.body.arrived?'وصل':'مطلوب'):'-'}</div>
   <table><tr><th>الصدر</th><th>الوسط</th><th>الكتف</th><th>دوران الكم</th><th>طول الكم</th></tr><tr><td>${esc(m.c||'')}</td><td>${esc(m.w||'')}</td><td>${esc(m.s||'')}</td><td>${esc(m.r||'')}</td><td>${esc(m.l||'')}</td></tr></table>
-  <div><b>التعديلات المطلوبة:</b></div><div class="nt">${esc(b.notes||'')}</div></div></div>`}
+  <div><b>التعديلات المطلوبة:</b> ${esc((b.addons||[]).map(x=>x.n).filter(Boolean).join(' · ')||'-')}</div><div><b>ملاحظات:</b></div><div class="nt">${esc(b.notes||'')}</div></div></div>`}
 function woTitle(){return `<h2 class="phdr">${esc(S.settings.shop)} - أمر شغل للمصنع</h2>`}
 function printOneWO(id){const b=S.bookings.find(x=>x.id===id);if(!b)return;printHTML(woTitle()+woCard(b,true))}
 let storeR=null;
@@ -1998,7 +2006,7 @@ function bkStatus(){
   return '<span class="mut">غير مفعّل</span>';
 }
 /* ===== الإعدادات والنسخ الاحتياطي ===== */
-VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 47</span></h2>
+VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 48</span></h2>
  <div class="row" style="margin-bottom:10px"><button class="btn g" onclick="printGuide()">🖨 دليل التشغيل (صفحة واحدة للطباعة)</button></div>${pwCard()}
  <div class="card"><h3 style="margin-top:0">نسخة احتياطية</h3><p>البيانات محفوظة على هذا الجهاز وفي هذا المتصفح فقط. اعمل نسخة كل يوم أو كل أسبوع واحفظها على فلاشة أو جوجل درايف. آخر نسخة: <b>${S.lastBackup?dd(S.lastBackup):'لم تُعمل'}</b></p>
  <button class="btn g xl" onclick="doBackup()">💾 حفظ نسخة احتياطية</button>
@@ -2221,4 +2229,4 @@ boot();
 <button class="fab" title="الرئيسية" onclick="go('home')">⌂</button>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-</html>
+     </html>
