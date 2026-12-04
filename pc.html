@@ -125,6 +125,7 @@ const idbAll=()=>new Promise((res,rej)=>{const out={};const q=db.transaction('kv
 let st=null;
 function save(){scheduleAuto();try{syncDirty()}catch(e){}clearTimeout(st);st=setTimeout(()=>idbPut('state',JSON.parse(JSON.stringify(S))).catch(e=>alert('تعذر الحفظ: '+e)),150)}
 /* ===== بيانات تجريبية للتجربة (كلها معلّمة demo) ===== */
+function demoBanner(){return `<div class="card" style="background:#eef7ee;border:2px solid #2e7d32;margin-bottom:16px;text-align:center"><h2 style="margin-top:0">جرّب البرنامج ببيانات جاهزة</h2><p>١٢ فستان بأكوادهم + ٣ حجوزات (خارج النهاردة / راجع / متأخر) + ورقة أكواد للموظفين — وكلها تتشال بزرار واحد.</p><button class="btn g xl" onclick="demoSeed()">🧪 تحميل بيانات تجريبية</button></div>`}
 function demoHas(){return S.dresses.some(d=>d.demo)||S.bookings.some(b=>b.demo)}
 function demoClear(silent){
   const nd=S.dresses.filter(d=>!d.demo).length,nb=S.bookings.filter(b=>!b.demo).length;
@@ -553,7 +554,7 @@ VIEWS.home=()=>{
   const t=today(),al=computeAlerts();
   const outT=S.bookings.filter(b=>b.out===t),retT=S.bookings.filter(b=>b.type==='rent'&&!b.returned&&rEnd(b)===t);
   const owed=S.bookings.reduce((s,b)=>s+Math.max(0,remOf(b)),0);
-  return (isEmptyData()?restorePrompt():'')+`<h2>أهلاً 👋</h2>
+  return (isEmptyData()?restorePrompt()+demoBanner():'')+`<h2>أهلاً 👋</h2>
   <div class="home">
    <button class="btn y xl" onclick="go('new')">+ حجز جديد</button>
    <button class="btn xl" onclick="go('today')">خروج وعودة اليوم</button>
@@ -1181,7 +1182,7 @@ function bkStatus(){
   return '<span class="mut">غير مفعّل</span>';
 }
 /* ===== الإعدادات والنسخ الاحتياطي ===== */
-VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 28</span></h2>
+VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 29</span></h2>
  <div class="row" style="margin-bottom:10px"><button class="btn g" onclick="printGuide()">🖨 دليل التشغيل (صفحة واحدة للطباعة)</button></div>
  <div class="card"><h3 style="margin-top:0">نسخة احتياطية</h3><p>البيانات محفوظة على هذا الجهاز وفي هذا المتصفح فقط. اعمل نسخة كل يوم أو كل أسبوع واحفظها على فلاشة أو جوجل درايف. آخر نسخة: <b>${S.lastBackup?dd(S.lastBackup):'لم تُعمل'}</b></p>
  <button class="btn g xl" onclick="doBackup()">💾 حفظ نسخة احتياطية</button>
@@ -1399,4 +1400,4 @@ window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
 boot();
 </script>
 </body>
-                                                                         </html>
+ </html>
