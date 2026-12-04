@@ -41,7 +41,7 @@ label{display:block;font-size:16px;color:#4a5f7a;margin:10px 0 3px}
 .cc .im{height:200px;background:#e6edf7;display:flex;align-items:center;justify-content:center;color:#a88;font-size:14px}
 .cc img{width:100%;height:100%;object-fit:cover}
 .cc .tx{padding:8px 10px;font-size:15px;line-height:1.5}.cc .tx b{font-size:19px}
-@media print{header,#hbar,.bar,.noprint{display:none!important}body{background:#fff;padding:0;font-size:12px}.cg{grid-template-columns:repeat(3,1fr);gap:4mm}.cc{box-shadow:none;border:1px solid #444;height:84mm}.cc .im{height:54mm}.cc .tx{font-size:12px}.cc .tx b{font-size:17px}@page{size:A4;margin:8mm}}
+@media print{header,#hbar,.bar,.noprint{display:none!important}body{background:#fff;padding:0;font-size:12px}.cg{grid-template-columns:repeat(3,1fr);gap:4mm}.cc{box-shadow:none;border:1px solid #444;height:84mm}.cc .im{height:54mm}.cc .tx{font-size:12px}.cc .tx b{font-size:17px}.dc{break-inside:avoid;page-break-inside:avoid;border:1px solid #999!important;box-shadow:none!important}.wrap h3{margin:0 0 4px}@page{size:A4;margin:8mm}}
 
 /* ===== بوكسات الرسائل (بدل بوب أب المتصفح) ===== */
 #mb{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px}
@@ -106,7 +106,7 @@ function hub(){window._scr='hub';autoSync();
   <h3 style="margin:16px 2px 6px;font-size:18px">النهاردة</h3>
   ${cards||'<div class="mut" style="margin:10px 0">'+(X?'مفيش حاجة النهاردة ✔':'لسه مفيش بيانات من المحل. دوس تحديث.')+'</div>'}
   <div class="mut" style="margin:6px 0">${esc(bkMsg)}</div>
-  <div class="hb" style="margin-top:6px"><button class="btn g" onclick="sched()">🕐 استلامات النهاردة</button><button class="btn w" onclick="bkAuto=0;hub()">🔄 تحديث</button></div>
+  <div class="hb" style="margin-top:6px"><button class="btn y" onclick="inq()">🔎 الاستعلامات</button><button class="btn g" onclick="sched()">🕐 استلامات النهاردة</button><button class="btn w" onclick="bkAuto=0;hub()">🔄 تحديث</button></div>
   ${isOwner()?`<div class="hb"><button class="btn w" onclick="oldRec()">🧾 إيصال قديم</button><button class="btn w" onclick="clean()">🧹 تنضيف الأكواد</button></div>`:''}
   <div class="hb"><button class="btn w" style="font-size:16px;padding:12px" onclick="more()">نسخة احتياطية</button><button class="btn w" style="font-size:16px;padding:12px" onclick="cat()">الكتالوج</button></div>
   ${meta.demo?'':'<button class="btn w" style="font-size:16px;padding:12px" onclick="demoStart()">🧪 وضع التجربة (بيانات تجريبية)</button>'}
@@ -437,7 +437,7 @@ let stAll=0;
 let bkF='out',bkQ='',bkAuto=0,bkMsg='';
 const fd=x=>x?String(x).split('-').reverse().slice(0,2).join('/'):'';
 let scrStack=[];
-const SCRS={hub:hub,store:store,bk:bk,fac:fac,girl:girl,tday:tday,bdet:bdet,ddet:ddet,list:list,nums:nums,more:more,cat:cat};
+const SCRS={hub:hub,store:store,bk:bk,inq:inq,fac:fac,girl:girl,tday:tday,bdet:bdet,ddet:ddet,list:list,nums:nums,more:more,cat:cat};
 function navUpd(){const b=document.getElementById('hbk');if(!b)return;b.disabled=scrStack.length<2;const bar=document.getElementById('hbar');if(bar)bar.style.display=(window._scr==='hub')?'none':'flex'}
 function goBack(){
   if(scrStack.length<2)return hub();
@@ -456,7 +456,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }).observe(v,{childList:true});
   navUpd();
 });
-function scr(){const f={hub:hub,store:store,bk:bk,fac:fac,girl:girl,lock:lockScr,tday:tday,bdet:bdet,ddet:ddet}[window._scr];if(f)f()}
+function scr(){const f={hub:hub,store:store,bk:bk,inq:inq,fac:fac,girl:girl,lock:lockScr,tday:tday,bdet:bdet,ddet:ddet}[window._scr];if(f)f()}
 function autoSync(){if(meta.sync&&!bkAuto){bkAuto=1;bkSync(false)}}
 let qBusy=false;
 async function post_(body){const y=meta.sync;const r=await fetch(y.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({code:y.t},body))});return await r.json()}
@@ -487,6 +487,44 @@ async function bkLink(code){code=(code||'').trim();if(code.includes('#link='))co
   try{const o=JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));if(!o.u||!o.t||!/^https:\/\/script\.google\.com\//.test(o.u))throw 1;meta.sync={u:o.u,t:o.t};await persist();bkAuto=1;bkSync(true)}catch(e){msgBox('الكود مش صحيح')}}
 async function bkUnlink(){if(!await askConfirm('فصل الربط؟ هتفضل آخر نسخة محفوظة.','افصل','إلغاء','danger'))return;delete meta.sync;await persist();bk()}
 function bkLinkBox(){return meta.sync?`<button class="btn g" onclick="bkSync(true)">🔄 تحديث الآن</button>`:`<div class="mut" style="margin-top:8px">لو المحل بعتلك كود ربط، الصقه هنا عشان التحديث يبقى تلقائي:</div><input id="lk" placeholder="MM1:..." style="direction:ltr"><button class="btn y" onclick="bkLink($('#lk').value)">ربط</button>`}
+/* ===== الاستعلامات (خروج اليوم + فلتر تاريخ + بحث) ===== */
+let iqF={from:'',to:''},iqQ='';
+const IQS=[{k:'out',t:'خروج اليوم',h:'كل اللي خارج في الفترة المختارة'}];
+function iqRange(){const t=today();return{from:iqF.from||t,to:iqF.to||t}}
+function iqSet(k,v){iqF[k]=v;inq()}
+function iqToday(){const t=today();iqF={from:t,to:t};inq()}
+function iqClear(){iqF={from:'',to:''};inq()}
+function iqList(k){
+  const pc=meta.pc;if(!pc)return [];
+  const r=iqRange(),q=(iqQ||'').trim();
+  const ds={};pc.dresses.forEach(d=>ds[d.id]=d);
+  return pc.bookings.filter(b=>{const d=String(b.out||'').slice(0,10);if(!d)return false;if(r.from&&d<r.from)return false;if(r.to&&d>r.to)return false;return true})
+    .filter(b=>!q||[b.name,b.phone,b.dressId,b.id,(ds[b.dressId]||{}).desc||''].join(' ').includes(q))
+    .sort((a,b)=>String(a.out)<String(b.out)?-1:1);
+}
+function inqPrint(){window.print()}
+function inq(){window._scr='inq';autoSync();
+  const pc=meta.pc;
+  if(!pc){$('#v').innerHTML=`<div class="wrap"><h3>🔎 الاستعلامات</h3><div class="mut">لسه مفيش بيانات من الكمبيوتر. اربط من 🔍 دفتر الخروج أو افتحه مرة على النت.</div><div class="mut">${esc(bkMsg)}</div>${bkLinkBox()}<button class="btn w" onclick="hub()">رجوع</button></div>`;return}
+  const r=iqRange(),ds={};pc.dresses.forEach(d=>ds[d.id]=d);
+  let h=`<div class="wrap"><h3>🔎 الاستعلامات</h3>
+   <div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+    <div style="flex:1;min-width:130px"><div class="mut">من تاريخ</div><input type="date" value="${r.from}" onchange="iqSet('from',this.value)"></div>
+    <div style="flex:1;min-width:130px"><div class="mut">إلى تاريخ</div><input type="date" value="${r.to}" onchange="iqSet('to',this.value)"></div>
+   </div>
+   <div class="noprint" style="display:flex;gap:6px;margin-bottom:8px"><button class="btn w" onclick="iqToday()">النهاردة</button><button class="btn w" onclick="iqClear()">مسح الفلتر</button></div>
+   <div class="noprint" style="margin-bottom:8px"><input id="iqq" placeholder="بحث: اسم / تليفون / كود فستان / رقم حجز" value="${esc(iqQ)}" oninput="iqQ=this.value;const p=document.getElementById('iql');if(p)inq()"></div>`;
+  h+=`<div class="mut" style="margin-bottom:6px">من ${fd(r.from)} إلى ${fd(r.to)}${iqQ?' · بحث: '+esc(iqQ):''}</div>`;
+  IQS.forEach(x=>{
+    const list=iqList(x.k);
+    h+=`<h4 style="margin:10px 0 4px">${x.t} (${list.length})</h4><div class="mut" style="margin-bottom:6px">${x.h}</div><div id="iql">`;
+    if(!list.length)h+='<div class="dc" style="display:block">مفيش نتايج في الفترة دي.</div>';
+    list.forEach(b=>{const d=ds[b.dressId]||{};h+=`<div class="dc" onclick="bdet('${b.id}')" style="cursor:pointer">${d.photo?`<img src="${d.photo}">`:'<div class="ph">مفيش صورة</div>'}<div><b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div><div><b>${esc(b.name)}</b></div>${b.phone?`<div><a href="tel:${esc(b.phone)}" onclick="event.stopPropagation()">📞 ${esc(b.phone)}</a></div>`:''}<div class="mut">خروج: ${fd(b.out)} · رجوع: ${fd(b.ret)}</div><div class="mut">حجز ${esc(b.id)}${b.rem?' · باقي: '+b.rem:''}</div></div></div>`});
+    h+='</div>';
+  });
+  h+=`<div class="noprint" style="display:flex;gap:6px;margin-top:10px"><button class="btn g" onclick="inqPrint()">🖨 طباعة / PDF</button><button class="btn w" onclick="hub()">رجوع</button></div></div>`;
+  $('#v').innerHTML=h;
+}
 function bk(){window._scr='bk';
   autoSync();
   const pc=meta.pc;
