@@ -318,7 +318,7 @@ function list(){window._scr='list';
   ${un?`<div class="warn">${un} فستان لسه ما اتبعتوش للكمبيوتر</div>`:(D.length?'<div class="msg">كل الفساتين اتبعتت ✔</div>':'')}
   <div id="L">${L.map(row).join('')||'<div class="mut" style="margin:20px 0">لسه مفيش فساتين. اضغط "+ فستان جديد".</div>'}</div></div>
   <div class="bar"><button class="btn y" onclick="edit(null)">+ فستان جديد</button><button class="btn g" onclick="exportFile()">إرسال للكمبيوتر</button></div>
-  <div class="wrap"><button class="btn g" onclick="hub()">🏠 الرئيسية</button><button class="btn" onclick="store()">🏬 شاشة المخزن</button><button class="btn y" onclick="bk()">🔍 الحجوزات والعملاء</button><button class="btn y" onclick="cat()">📖 كتالوج الفساتين</button><button class="btn w" onclick="more()">نسخة احتياطية / استرجاع</button></div>`;
+  <div class="wrap"><button class="btn g" onclick="hub()">🏠 الرئيسية</button><button class="btn" onclick="store()">🏬 شاشة المخزن</button><button class="btn y" onclick="bk()">🔍 دفتر الخروج</button><button class="btn y" onclick="cat()">📖 كتالوج الفساتين</button><button class="btn w" onclick="more()">نسخة احتياطية / استرجاع</button></div>`;
 }
 
 
@@ -379,7 +379,7 @@ function stPrep(b,act,ds){const d=ds[b.dressId]||{};if((d.qty||1)>1)return '<div
 function store(){window._scr='store';
   autoSync();
   const X=stData();
-  if(!X){$('#v').innerHTML=`<div class="wrap"><h3>🏬 شاشة المخزن</h3><div class="mut">لسه مفيش بيانات من المحل. اربط الكود أو اطلب الملف من 🔍 الحجوزات والعملاء.</div><button class="btn w" onclick="list()">رجوع</button></div>`;return}
+  if(!X){$('#v').innerHTML=`<div class="wrap"><h3>🏬 شاشة المخزن</h3><div class="mut">لسه مفيش بيانات من المحل. اربط الكود أو اطلب الملف من 🔍 دفتر الخروج.</div><button class="btn w" onclick="list()">رجوع</button></div>`;return}
   const {pc,ds,act,dbl,late,sold}=X,t=today(),w=addD(t,7);
   const at=pc.at?new Date(pc.at):null,age=at?Math.floor((Date.now()-at)/864e5):0;
   const al=[];
@@ -427,13 +427,13 @@ function store(){window._scr='store';
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0">${btn('out','📤 الخروج')}${btn('inv','📋 الجرد')}${btn('cal','📅 جدول الفساتين')}${btn('cnt','🔢 عدد الخروج')}${canFac?btn('fac','🏭 المصنع'):''}</div>
   ${body}
   <div class="mut" style="margin-top:12px">آخر تحديث من المحل: ${at?at.toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}):''}${age>=1?' <b style="color:#c0392b">(من '+age+' يوم)</b>':''}</div>
-  ${meta.sync?`<button class="btn g" onclick="bkAuto=0;store()">🔄 تحديث</button>`:'<div class="mut">مفيش ربط. اربط من 🔍 الحجوزات والعملاء.</div>'}
+  ${meta.sync?`<button class="btn g" onclick="bkAuto=0;store()">🔄 تحديث</button>`:'<div class="mut">مفيش ربط. اربط من 🔍 دفتر الخروج.</div>'}
   ${isOwner()?`<label style="display:flex;gap:8px;align-items:center;font-size:16px"><input type="checkbox" style="width:24px;height:24px" ${meta.home==='store'?'checked':''} onchange="meta.home=this.checked?'store':'';persist()">افتح على شاشة المخزن دايمًا</label>
   <button class="btn w" onclick="list()">رجوع للفساتين</button>`:`<div class="mut">${esc(meta.uname||'')}</div>`}</div>`;
 }
 let stAll=0;
 
-/* ===== الحجوزات والعملاء (من الكمبيوتر، قراءة فقط) ===== */
+/* ===== دفتر الخروج (من الكمبيوتر، قراءة فقط) ===== */
 let bkF='out',bkQ='',bkAuto=0,bkMsg='';
 const fd=x=>x?String(x).split('-').reverse().slice(0,2).join('/'):'';
 let scrStack=[];
@@ -490,7 +490,7 @@ function bkLinkBox(){return meta.sync?`<button class="btn g" onclick="bkSync(tru
 function bk(){window._scr='bk';
   autoSync();
   const pc=meta.pc;
-  if(!pc){$('#v').innerHTML=`<div class="wrap"><h3>الحجوزات والعملاء</h3><div class="mut">لسه مفيش بيانات من الكمبيوتر. اربط بكود المزامنة، أو اطلب ملف الحجوزات على واتساب واختاره.</div><div class="mut">${esc(bkMsg)}</div>${bkLinkBox()}
+  if(!pc){$('#v').innerHTML=`<div class="wrap"><h3>دفتر الخروج</h3><div class="mut">لسه مفيش بيانات من الكمبيوتر. اربط بكود المزامنة، أو اطلب ملف الحجوزات على واتساب واختاره.</div><div class="mut">${esc(bkMsg)}</div>${bkLinkBox()}
   <input type="file" id="pcf" accept=".txt,.json,text/plain,application/json" hidden onchange="bkLoad(this)"><button class="btn g" onclick="$('#pcf').click()">📥 تحديث من الكمبيوتر (ملف)</button><button class="btn w" onclick="list()">رجوع</button></div>`;return}
   const ds={};pc.dresses.forEach(d=>ds[d.id]=d);
   const inn=pc.dresses.filter(d=>d.st==='in'),out=pc.bookings.filter(b=>b.st==='out').sort((a,b)=>a.ret<b.ret?-1:1),bkd=pc.bookings.filter(b=>b.st==='booked').sort((a,b)=>a.out<b.out?-1:1);
