@@ -2230,7 +2230,7 @@ async function importMobileDress(x,dev,res){
   const fields=['old','desc','type','color','rent','sale','notes','qty','cost'];
   if(d){
     if(x.mod&&d.imod===x.mod){res.same++;return d}
-    fields.forEach(k=>{if(x[k]!==undefined&&x[k]!=='')d[k]=x[k]});
+    fields.forEach(k=>{if(k==='cost'){if(Number(x.cost)>0)d.cost=Number(x.cost);return}if(x[k]!==undefined&&x[k]!=='')d[k]=x[k]});
     if(x.mod)d.imod=x.mod;res.upd++;return d;
   }
   d={id:'',uid:x.uid||uid(),old:x.old||'',desc:x.desc||'',type:x.type||'',color:x.color||'',rent:x.rent||'',sale:x.sale||'',notes:x.notes||'',qty:Math.max(1,parseInt(x.qty)||1),cost:Number(x.cost)||0,imod:x.mod||'',by:dev||''};
