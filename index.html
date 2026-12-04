@@ -594,7 +594,7 @@ async function saveD(again){
   const wasNew=!D.some(d=>d.uid===cur.uid);
   if(wasNew)D.unshift(cur);
   await persist();
-  if(meta.sync&&(isOwner()||meta.role==='store')){const x=cur,op={id:'dr-'+x.uid+'-'+x.mod,k:'dress',dress:{uid:x.uid,mod:'',code:x.code||'',old:x.old,desc:x.desc,type:x.type,color:x.color,rent:x.rent||'',sale:x.sale||'',notes:x.notes,qty:x.qty||1,photo:await thumbOf(x.photo,300,0.55)}};meta.q=(meta.q||[]).filter(o=>!(o.k==='dress'&&o.dress.uid===x.uid));meta.q.push(op);await persist();flushQ().then(()=>persist())}if(again)edit(null);else if(!wasNew)list();else codeDone(cur);
+  if(meta.sync&&(isOwner()||meta.role==='store')){const x=cur,op={id:'dr-'+x.uid+'-'+x.mod,k:'dress',dress:{uid:x.uid,mod:'',code:x.code||'',old:x.old,desc:x.desc,type:x.type,color:x.color,rent:x.rent||'',sale:x.sale||'',notes:x.notes,qty:x.qty||1,photo:await thumbOf(x.photo,500,0.55)}};meta.q=(meta.q||[]).filter(o=>!(o.k==='dress'&&o.dress.uid===x.uid));if(op.dress.photo&&JSON.stringify(op).length>45000)op.dress.photo='';meta.q.push(op);await persist();flushQ().then(()=>persist())}if(again)edit(null);else if(!wasNew)list();else codeDone(cur);
 }
 async function delD(){if(!await askConfirm('حذف الفستان؟','احذف','إلغاء','danger'))return;D=D.filter(d=>d.uid!==cur.uid);await persist();list()}
 function build(){return {app:'dokkan-elfarah-mobile',v:1,at:new Date().toISOString(),dev:{id:meta.dev,name:meta.name||''},types:types(),dresses:D.map(d=>({uid:d.uid,mod:d.mod||'',loc:d.loc||'',code:d.code||'',qty:d.qty||1,old:d.old,desc:d.desc,type:d.type||'',color:d.color,rent:d.rent,sale:d.sale,notes:d.notes,by:d.by||'',photo:d.photo}))}}
