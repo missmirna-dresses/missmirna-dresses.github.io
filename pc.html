@@ -543,6 +543,11 @@ function mobOptSet(k,v){mobOpt()[k]=v;save();render()}
 const SY=()=>{const y=S.settings.sync=S.settings.sync||{on:false,url:'',token:'',last:'',err:'',opt:{phones:false,money:false}};if(!y.opt)y.opt={phones:false,money:false};return y};
 let _syT=null,_syLast='',_syBusy=false;
 function syncDirty(){const y=S.settings&&S.settings.sync;if(!y||!y.on||!y.url||!y.token)return;clearTimeout(_syT);_syT=setTimeout(()=>syncPush(false),15000)}
+async function sheetCode(u){const y=S.settings&&S.settings.sync;if(!y||!y.on||!y.url||!y.token)return null;
+  try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);
+    const r=await fetch(y.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:y.token,newcode:1,uid:u}),signal:c.signal});
+    clearTimeout(tm);const j=await r.json();if(j&&j.ok&&j.code)return String(j.code)}catch(e){}
+  return null}
 async function syncPush(manual){
   const y=SY();if(!y.url||!y.token){if(manual)msgBox('اكتب رابط السكربت وولّد الكود السري الأول');return}
   if(_syBusy)return;
@@ -609,21 +614,25 @@ function view_(data,u){
   else if(u.r==='girl'){v.bookings=[];v.me=((data.people||{})[u.s])||{};v.dresses=[]}
   return v;
 }
+function numCode_(v){var m=/^(?:D-)?(\\d+)$/.exec(String(v==null?'':v).trim());return m?+m[1]:0}
 function maxCode_(data){
-  var cs=sh_('codes'),n=cs.getLastRow(),rows=n?cs.getRange(1,1,n,2).getValues():[],mx=(data&&data.maxCode)||0;
-  rows.forEach(function(r){var m=/^D-(\\d+)$/.exec(r[1]);if(m&&+m[1]>mx)mx=+m[1]});
-  ((data&&data.dresses)||[]).forEach(function(d){var m=/^D-(\\d+)$/.exec(d.id);if(m&&+m[1]>mx)mx=+m[1]});
+  var mx=(data&&data.maxCode)||0;
+  var cs=sh_('codes'),n=cs.getLastRow();
+  if(n){cs.getRange(1,1,n,2).getValues().forEach(function(r){var c=numCode_(r[1]);if(c>mx)mx=c})}
+  ((data&&data.dresses)||[]).forEach(function(d){var c=numCode_(d.id);if(c>mx)mx=c});
   return mx;
 }
 function codeOf_(uid){
   if(!uid)return null;var cs=sh_('codes'),n=cs.getLastRow();if(!n)return null;
-  var rows=cs.getRange(1,1,n,2).getValues();for(var i=0;i<rows.length;i++){if(rows[i][0]===uid)return rows[i][1]}return null;
+  var rows=cs.getRange(1,1,n,2).getValues();for(var i=0;i<rows.length;i++){if(String(rows[i][0])===String(uid))return String(rows[i][1])}return null;
 }
 function nextCode_(data,uid){
   var ex=codeOf_(uid);if(ex)return ex;
-  var mx=Math.max(maxCode_(data)+1,2000),c=String(mx);
-  var cs=sh_('codes');cs.getRange(cs.getLastRow()+1,1,1,2).setValues([[uid||'',c]]);
-  return c;
+  var c=Math.max(maxCode_(data)+1,2000);
+  var ds={};((data&&data.dresses)||[]).forEach(function(d){ds[numCode_(d.id)]=1});
+  while(ds[c])c++;
+  var cs=sh_('codes');cs.getRange(cs.getLastRow()+1,1,1,2).setValues([[uid||'',String(c)]]);
+  return String(c);
 }
 var PERM_={owner:{step:1,note:1,dress:1,fdone:1,old:1},store:{step:['prep','stored','fsent','fback'],dress:1},factory:{step:['fdone']},girl:{note:1},supervisor:{}};
 function allowed_(role,op){
@@ -658,6 +667,8 @@ function doPost(e){
       var ops=readOps_(d.pull||0);
       return out_({ok:true,ops:ops,n:ops.length?ops[ops.length-1]._n:(d.pull||0)});
     }
+    if(d.token&&d.newcode){if(d.token!==TOKEN)return out_({ok:false,error:'token'});
+      return out_({ok:true,code:nextCode_(readData_()||{},d.uid||('pc'+new Date().getTime()))});}
     if(d.code&&d.op){
       var data2=readData_();if(!data2)return out_({ok:false,error:'empty'});
       var u=who_(d.code,data2);if(u.err)return out_({ok:false,error:u.err});
@@ -901,7 +912,7 @@ function pickPhoto(inp){
 }
 async function saveDress(){
   let d=arg.id?dressById(arg.id):null;
-  if(!d){d={id:nextDressId(),uid:uid()};S.dresses.push(d)}
+  if(!d){const u=uid();let sc=await sheetCode(u);if(sc&&dressById(sc))sc=null;d={id:sc||nextDressId(),uid:u};if(sc){const n=parseInt(sc,10);if(n>(S.cnt.d||0))S.cnt.d=n}S.dresses.push(d)}
   d.old=$('#f_old').value.trim();
   d.cost=num($('#f_cost').value)||'';
   d.desc=$('#f_desc').value.trim();d.color=$('#f_color').value.trim();d.type=$('#f_type').value==='__new'?'':$('#f_type').value;d.notes=$('#f_notes').value;d.qty=Math.max(1,parseInt($('#f_qty').value)||1);
@@ -2142,7 +2153,7 @@ function bkStatus(){
   if(BK.st==='err')return `<span style="color:#b00">خطأ: ${esc(BK.err)}</span> <button class="btn sm" onclick="bkPick()">اختيار مجلد تاني</button>`;
   return '<span class="mut">غير مفعّل</span>';
 }
-VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 56</span></h2>
+VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 57</span></h2>
  <div class="row" style="margin-bottom:10px"><button class="btn g" onclick="printGuide()">🖨 دليل التشغيل (صفحة واحدة للطباعة)</button></div>${pwCard()}
  <div class="card"><h3 style="margin-top:0">نسخة احتياطية</h3><p>البيانات محفوظة على هذا الجهاز وفي هذا المتصفح فقط. اعمل نسخة كل يوم أو كل أسبوع واحفظها على فلاشة أو جوجل درايف. آخر نسخة: <b>${S.lastBackup?dd(S.lastBackup):'لم تُعمل'}</b></p>
  <button class="btn g xl" onclick="doBackup()">💾 حفظ نسخة احتياطية</button>
@@ -2360,4 +2371,4 @@ boot();
 <button class="fab" title="الرئيسية" onclick="go('home')">⌂</button>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-     </html>
+ </html>
