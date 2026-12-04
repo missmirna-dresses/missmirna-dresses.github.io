@@ -334,11 +334,11 @@ const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 function nextBookingId(){S.cnt.b++;return 'B-'+pad(S.cnt.b,4)}
 
 /* ===== التنقل ===== */
-const NAV=[['home','الرئيسية'],['new','+ حجز جديد'],['search','🔍 بحث'],['bookings','دفتر الخروج'],['dresses','الفساتين'],['today','خروج وعودة'],['inq','🔎 الاستعلامات'],['ledger','اليومية'],['alerts','التنبيهات'],['factory','أمر المصنع'],['store','تجهيز المخزن'],['cycle','🔄 دورة الفساتين'],['reqs','✏ طلبات التعديل'],['users','👥 المستخدمين والأكواد'],['mobsend','📲 إرسال للموبايل'],['expenses','المصروفات'],['salaries','المرتبات والسلف'],['faccounts','حسابات المصانع'],['reports','التقارير'],['settings','الإعدادات والنسخ الاحتياطي']];
+const NAV=[['home','الرئيسية'],['new','+ حجز جديد'],['search','🔍 بحث'],['bookings','دفتر الخروج'],['dresses','الفساتين'],['today','خروج وعودة'],['inq','🔎 الاستعلامات'],['ledger','اليومية'],['alerts','التنبيهات'],['factory','أمر المصنع'],['store','تجهيز المخزن'],['cycle','🔄 دورة الفساتين'],['reqs','✏ طلبات التعديل'],['users','👥 المستخدمين والأكواد'],['mobsend','📲 إرسال للموبايل'],['expenses','المصروفات'],['salaries','المرتبات والسلف'],['faccounts','حسابات المصانع'],['reports','التقارير'],['girls','👩‍💼 أداء البنات'],['settings','الإعدادات والنسخ الاحتياطي']];
 const NAVG=[
  ['التشغيل اليومي',[['home','الرئيسية'],['new','+ حجز جديد'],['bookings','دفتر الخروج'],['today','خروج وعودة'],['inq','🔎 الاستعلامات'],['alerts','التنبيهات'],['dresses','الفساتين'],['search','🔍 بحث'],['oldrec','🧾 إيصال قديم']]],
  ['المخزن والمصنع',[['factory','أمر المصنع'],['store','تجهيز المخزن'],['cycle','🔄 دورة الفساتين'],['reqs','✏ طلبات التعديل']]],
- ['الفلوس',[['ledger','اليومية'],['expenses','المصروفات'],['salaries','المرتبات والسلف'],['faccounts','حسابات المصانع'],['reports','التقارير'],['repdress','📊 تقارير الفساتين'],['profit','🔒 الأرباح']]],
+ ['الفلوس',[['ledger','اليومية'],['expenses','المصروفات'],['salaries','المرتبات والسلف'],['faccounts','حسابات المصانع'],['reports','التقارير'],['girls','👩‍💼 أداء البنات'],['repdress','📊 تقارير الفساتين'],['profit','🔒 الأرباح']]],
  ['الإدارة',[['users','👥 المستخدمين والأكواد'],['mobsend','📲 إرسال للموبايل'],['settings','الإعدادات والنسخ الاحتياطي']]]
 ];
 let navOpen={0:true,1:false,2:false,3:false};
@@ -356,7 +356,7 @@ function go(r,a,noPush){route=r;arg=a===undefined?null:a;
   try{if(!noPush)history.pushState({r:r,a:arg===null?null:JSON.parse(JSON.stringify(arg))},'','#'+r)}catch(e){location.hash=r}
   render();window.scrollTo(0,0);const m=document.getElementById('main');if(m)m.scrollTop=0}
 window.addEventListener('popstate',e=>{const st=e.state||{};route=st.r||(location.hash||'#home').slice(1)||'home';arg=st.a===undefined?null:st.a;render();window.scrollTo(0,0)});
-function topBar(){const T={home:'الرئيسية',new:'حجز جديد',bookings:'دفتر الخروج',dresses:'الفساتين',today:'خروج وعودة',inq:'الاستعلامات',ledger:'اليومية',alerts:'التنبيهات',factory:'أمر المصنع',store:'تجهيز المخزن',cycle:'دورة الفساتين',reqs:'طلبات التعديل',users:'المستخدمين والأكواد',mobsend:'إرسال للموبايل',expenses:'المصروفات',salaries:'المرتبات والسلف',faccounts:'حسابات المصانع',rent:'إيجار المحل',reports:'التقارير',repdress:'تقارير الفساتين',profit:'الأرباح',settings:'الإعدادات والنسخ الاحتياطي',receipt:'الإيصال',search:'بحث',oldrec:'إيصال قديم'};
+function topBar(){const T={home:'الرئيسية',new:'حجز جديد',bookings:'دفتر الخروج',dresses:'الفساتين',today:'خروج وعودة',inq:'الاستعلامات',ledger:'اليومية',alerts:'التنبيهات',factory:'أمر المصنع',store:'تجهيز المخزن',cycle:'دورة الفساتين',reqs:'طلبات التعديل',users:'المستخدمين والأكواد',mobsend:'إرسال للموبايل',expenses:'المصروفات',salaries:'المرتبات والسلف',faccounts:'حسابات المصانع',rent:'إيجار المحل',reports:'التقارير',girls:'أداء البنات',repdress:'تقارير الفساتين',profit:'الأرباح',settings:'الإعدادات والنسخ الاحتياطي',receipt:'الإيصال',search:'بحث',oldrec:'إيصال قديم'};
  return `<div class="top"><div><b>${T[route]||''}</b><div class="sub">${esc(S.settings.shop)} · ${dd(today())} · ${dayName(today())}</div></div><div style="display:flex;gap:8px"><button class="back" onclick="go('home')">🏠 الرئيسية</button><button class="back" onclick="history.back()">رجوع ›</button></div></div>`}
 /* ===== باسوردات الشاشات ===== */
 const LOCKMIN=30;
@@ -1166,6 +1166,47 @@ function girlPerf(from,to){
   const tot=rows.reduce((o,[g,m])=>({n:o.n+m.n,r:o.r+m.r,h:o.h+m.h}),{n:0,r:0,h:0});
   return {rows,tot};
 }
+let girlR=null;
+function girlRange(){if(!girlR)girlR={from:today(),to:today()};return girlR}
+function girlQuick(k){const t=today();if(k==='today')girlR={from:t,to:t};else if(k==='month')girlR={from:t.slice(0,8)+'01',to:t};else girlR={from:'',to:t};render()}
+function girlSet(){const f=dISO($('#g_f').value),t=dISO($('#g_t').value);if(!f||!t)return;if(t<f)return msgBox('تاريخ النهاية قبل البداية');girlR={from:f,to:t};render()}
+function printGirls(){
+  const R=girlRange(),{rows,tot}=girlPerf(R.from,R.to),st=S.settings;
+  let h=`<div class="phd2"><div class="phinfo"><div class="phshop">${esc(st.shop)}</div><div class="phaddr">${esc(st.address)} · ${esc(st.phone)}</div></div><div class="phlogo">${st.logo?`<img src="${st.logo}">`:''}</div></div>`;
+  h+=`<h2 class="phdr" style="font-size:17px;margin:0 0 2mm">أداء البنات — من ${R.from?dd(R.from):'أول الشغل'} إلى ${R.to?dd(R.to):dd(today())}</h2>`;
+  h+=`<table class="ptab"><thead><tr><th>البنت</th><th>عدد الحجوزات</th><th>عدد التسليمات</th><th>عدد الإيصالات</th></tr></thead><tbody>`;
+  rows.forEach(([g,m])=>{h+=`<tr><td>${esc(g)}</td><td>${m.n}</td><td>${m.h}</td><td>${m.r}</td></tr>`});
+  h+=`<tr><td><b>الإجمالي</b></td><td><b>${tot.n}</b></td><td><b>${tot.h}</b></td><td><b>${tot.r}</b></td></tr></tbody></table>`;
+  h+=`<div style="font-size:10px;color:#333;margin-top:2mm">تاريخ الطباعة: ${dd(today())}</div>`;
+  printHTML(h);
+}
+VIEWS.girls=()=>{
+  const R=girlRange(),{rows,tot}=girlPerf(R.from,R.to),sel=(arg&&arg.g)||'';
+  const best=rows.slice().sort((a,b)=>b[1].n-a[1].n)[0];
+  const avgN=rows.length?tot.n/rows.length:0,avgR=rows.length?tot.r/rows.length:0;
+  let h=`<h2>أداء البنات</h2><div class="mut" style="margin-bottom:8px">كل بنت: كم حجز، كم سلّم، كم إيصال. دوس على اسم أي بنت تشوف كل تفاصيلها.</div>
+   <div class="row" style="align-items:end;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+    <div class="f"><label>من</label><input class="dt" id="g_f" inputmode="numeric" placeholder="31/12/2026" value="${ddv(R.from)}" oninput="dtAuto(this)" onblur="dtFix(this)" onchange="girlSet()"></div>
+    <div class="f"><label>إلى</label><input class="dt" id="g_t" inputmode="numeric" placeholder="31/12/2026" value="${ddv(R.to)}" oninput="dtAuto(this)" onblur="dtFix(this)" onchange="girlSet()"></div>
+    <button class="btn w sm" onclick="girlQuick('today')">النهاردة</button>
+    <button class="btn w sm" onclick="girlQuick('month')">الشهر الحالي</button>
+    <button class="btn w sm" onclick="girlQuick('all')">كل الفترة</button>
+    <button class="btn g sm" onclick="printGirls()">🖨 طباعة</button>
+   </div>
+   <table><tr><th>البنت</th><th>عدد الحجوزات</th><th>عدد التسليمات</th><th>عدد الإيصالات</th></tr>
+   ${rows.map(([g,m])=>`<tr style="cursor:pointer;${sel===g?'background:#f7ecf0':''}" onclick="go('girls',{g:'${esc(g)}'})"><td><b>${esc(g)}</b></td><td>${m.n}</td><td>${m.h}</td><td>${m.r}</td></tr>`).join('')||'<tr><td colspan="4">مفيش حجوزات في الفترة دي</td></tr>'}
+   <tr style="background:#f7f5ef"><td><b>الإجمالي</b></td><td><b>${tot.n}</b></td><td><b>${tot.h}</b></td><td><b>${tot.r}</b></td></tr></table>
+   <div class="card" style="margin-top:12px;background:#f2f7f4"><h3 style="margin:0 0 6px">تحليل سريع</h3>
+    <div>• أحسن بنت: <b>${best?esc(best[0]):'-'}</b>${best?` بعدد <b>${best[1].n}</b> حجز`:''}.</div>
+    <div>• متوسط الحجوزات لكل بنت: <b>${avgN.toFixed(1)}</b> حجز، ومتوسط الإيصالات: <b>${avgR.toFixed(1)}</b> إيصال.</div>
+    <div>• إجمالي الفترة: <b>${tot.n}</b> حجز · <b>${tot.h}</b> تسليم · <b>${tot.r}</b> إيصال.</div>
+   </div>`;
+  if(sel){
+    const list=S.bookings.filter(b=>((String(b.girl||'').trim())||'بدون اسم')===sel).filter(b=>{const d=String(b.out||'').slice(0,10);if(R.from&&d<R.from)return false;if(R.to&&d>R.to)return false;return true}).sort((a,b)=>a.out<b.out?1:-1);
+    h+=`<div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">تفاصيل ${esc(sel)} (${list.length})</h3>${list.length?`<table><tr><th>الحجز</th><th>التاريخ</th><th>العميلة</th><th>الفستان</th><th>تسليم</th><th>إيصال</th></tr>${list.map(b=>`<tr style="cursor:pointer" onclick="draft=null;go('new',{edit:'${b.id}',fresh:true})"><td>${esc(b.id)}</td><td>${dd(b.out)}</td><td>${esc(b.name)}</td><td>${esc(effDress(b))}</td><td>${b.handed?'<b style="color:#2e7d4f">✔</b>':'-'}</td><td>${((b.payments||[]).length||num(paidOf(b))>0)?'<b style="color:#2e7d4f">✔</b>':'-'}</td></tr>`).join('')}</table>`:'<div class="mut">مفيش حجوزات للبنت دي في الفترة دي.</div>'}</div>`;
+  }
+  return h;
+};
 function girlPerfHTML(){
   const r=iqRange(),{rows,tot}=girlPerf(r.from,r.to);
   let h=`<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px">أداء البنات (${rows.length} بنت)</h3><div class="mut" style="margin-bottom:6px">من ${r.from?dd(r.from):'أول الشغل'} إلى ${r.to?dd(r.to):dd(today())} — عدد الحجوزات والإيصالات لكل بنت.</div>`;
@@ -1208,7 +1249,6 @@ VIEWS.inq=()=>{
    <div style="width:150px"><label style="margin:0 0 2px">رقم الفستان</label><input id="iqd" inputmode="numeric" placeholder="مثلاً 3" value="${esc((arg&&arg.dq)||'')}" oninput="iqDress(this.value)"></div>
    <button class="btn y" onclick="iqDress($('#iqd')?$('#iqd').value:'')">🔎 بحث برقم الفستان</button>${(arg&&arg.dq)?`<button class="btn w" onclick="iqDressClear()">✖ إلغاء بحث الفستان (${esc(arg.dq)})</button>`:''}</div>`;
   if(dq)h+=dressHistoryHTML(dq);
-  h+=girlPerfHTML();
   INQS.forEach(x=>{
     const {list}=iqList(x.k);
     h+=`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><div><h3 style="margin:0">${x.title} (${list.length})</h3><div class="mut" style="font-size:13px">${x.hint}</div></div><button class="btn g" onclick="iqPrint('${x.k}')">🖨 طباعة</button></div><div style="overflow:auto">${iqTable(list)}</div></div>`;
@@ -2174,4 +2214,4 @@ boot();
 <button class="fab" title="الرئيسية" onclick="go('home')">⌂</button>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
- </html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             </html>
