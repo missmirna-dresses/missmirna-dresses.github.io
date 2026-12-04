@@ -76,6 +76,7 @@ label{color:#6b6152}
 #hbar button.h{background:#0F5F55;color:#fff;border-color:#0F5F55;box-shadow:0 2px 8px rgba(15,95,85,.28)}
 #hbar button.h:active{background:#0B4A42}
 #hbar button[disabled]{opacity:.38;box-shadow:none;transform:none}
+#hbar .bdg{display:none;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:11px;background:#b3261e;color:#fff;font-size:13px;font-weight:700;padding:0 5px;margin-inline-start:2px}
 .ptiles{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
 .ptile{background:#fff;border:1px solid #EFE5D5;border-radius:18px;padding:14px 13px;text-align:right;font-size:17px;font-weight:bold;color:#241f1a;box-shadow:0 2px 10px rgba(74,56,22,.07);display:flex;align-items:center;gap:12px}
 .ptile svg{flex:none;margin:0}
@@ -95,7 +96,7 @@ body.vb .ptile b{font-size:22px;margin:0}
 </head>
 <body>
 <header style="flex-wrap:wrap"><b><span style="display:inline-block;width:36px;height:36px;border-radius:50%;background:#fff;color:#1B7A6E;text-align:center;line-height:36px;margin-left:10px;font-weight:bold;font-size:18px">م</span>ميس ميرنا</b><span id="cnt"></span><div id="dmb" style="width:100%"></div></header>
-<div id="hbar"><button id="hbk" onclick="goBack()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><span>رجوع</span></button><button class="h" onclick="hub()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M6.5 9.8V20h11V9.8"/></svg><span>الرئيسية</span></button></div>
+<div id="hbar"><button id="hbk" onclick="goBack()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><span>رجوع</span></button><button class="h" onclick="hub()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11L12 4l8.5 7"/><path d="M6.5 9.8V20h11V9.8"/></svg><span>الرئيسية</span></button><button onclick="alertsScr()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15V10a6 6 0 1 0-12 0v5l-1.6 2.4h15.2L18 15z"/><path d="M9.6 20a2.6 2.6 0 0 0 4.8 0"/></svg><span>التنبيهات</span><span id="hbn" class="bdg"></span></button></div>
 <div id="v"></div>
 <script>
 'use strict';
@@ -460,16 +461,28 @@ function stPrep(b,act,ds){const d=ds[b.dressId]||{};if((d.qty||1)>1)return '<div
   return `<div style="background:#fff3cd;border-radius:8px;padding:4px 8px;margin-top:4px"><b>خد بالك:</b> الفستان لسه ${pv.st==='out'?'عند':'محجوز لـ'} ${esc(pv.name)}، راجع ${fd(pv.ret)} وخارج ${fd(b.out)}${gap<0?' - <b>الحجزين متداخلين</b>':gap<=1?' - <b>الفرق '+(gap===0?'نفس اليوم':'يوم واحد')+'</b>':''}${pv.late>0?' - <b>وهي متأخرة '+pv.late+' يوم</b>':''}</div>`}
 function isReady(b){return !!((((meta.pc||{}).steps||{})[b.id])||{}).prep}
 function pnoteOf(b){return (((meta.pc||{}).pnote||{})[b.id])||''}
-function store(){window._scr='store';
+function alList(){
+  const X=stData();if(!X)return [];
+  const {pc,ds,act,dbl,late,sold}=X,t=today(),w=addD(t,7);
+  const al=[];
+  dbl.forEach(([d,A,B])=>al.push(['#b3261e','⚠ محجوز مرتين وفيه قطعة واحدة',`<b>${esc(d.id)}</b> - ${esc(A.name)} (${fd(A.out)} إلى ${fd(A.ret)}) و ${esc(B.name)} (${fd(B.out)} إلى ${fd(B.ret)})`]));
+  late.forEach(b=>al.push(['#c0392b','⏰ متأخر '+b.late+' يوم',`<b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> عند ${esc(b.name)}، كان لازم يرجع ${fd(b.ret)}`]));
+  sold.forEach(d=>al.push(['#555','🏷 اتباع',`<b>${esc(d.id)}</b> - ${esc(d.type||'')}، اتشال من الإيجار`]));
+  return al;
+}
+let _alC=-1;
+function alN(){if(_alC>=0)return _alC;try{_alC=alList().length}catch(e){_alC=0}return _alC}
+function updBadge(){const b=document.getElementById('hbn');if(!b)return;const n=alN();b.textContent=n>9?'9+':String(n);b.style.display=n?'inline-block':'none'}
+function alertsScr(){window._scr='alerts';const L=alList();
+ document.getElementById('v').innerHTML='<div class="wrap"><h3>🔔 التنبيهات ('+L.length+')</h3>'+(L.length?L.map(a=>'<div style="background:#fff;border-right:6px solid '+a[0]+';padding:10px 12px;border-radius:12px;margin:8px 0;box-shadow:0 1px 4px #0001"><b>'+a[1]+'</b><div style="margin-top:4px">'+a[2]+'</div></div>').join(''):'<div class="mut">مفيش تنبيهات دلوقتي.</div>')+'</div>';
+ updBadge()}
+function store(){window._scr='store';_alC=-1;
   autoSync();
   const X=stData();
   if(!X){$('#v').innerHTML=`<div class="wrap"><h3>🏬 شاشة المخزن</h3><div class="mut">لسه مفيش بيانات من المحل. اربط الكود أو اطلب الملف من 🔍 دفتر الخروج.</div><button class="btn w" onclick="list()">رجوع</button></div>`;return}
   const {pc,ds,act,dbl,late,sold}=X,t=today(),w=addD(t,7);
   const at=pc.at?new Date(pc.at):null,age=at?Math.floor((Date.now()-at)/864e5):0;
-  const al=[];
-  dbl.forEach(([d,A,B])=>al.push(['#b3261e','⚠ محجوز مرتين وفيه قطعة واحدة',`<b>${esc(d.id)}</b> - ${esc(A.name)} (${fd(A.out)} إلى ${fd(A.ret)}) و ${esc(B.name)} (${fd(B.out)} إلى ${fd(B.ret)})`]));
-  late.forEach(b=>al.push(['#c0392b','⏰ متأخر '+b.late+' يوم',`<b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b> عند ${esc(b.name)}، كان لازم يرجع ${fd(b.ret)}`]));
-  sold.forEach(d=>al.push(['#555','🏷 اتباع',`<b>${esc(d.id)}</b> - ${esc([d.desc,d.type].filter(Boolean).join(' - '))}، اتشال من الإيجار`]));
+  const al=alList();
   const r0=stR0||t,r1=stR1||w;
   const stFilter=`<div class="card" style="background:#fff;border:1px solid #E9E3D6;border-radius:16px;padding:10px;margin:0 0 10px">
    <div style="display:flex;gap:6px"><div style="flex:1"><div class="mut">من تاريخ</div><input type="date" value="${r0}" onchange="stR0=this.value;store()"></div><div style="flex:1"><div class="mut">إلى تاريخ</div><input type="date" value="${r1}" onchange="stR1=this.value;store()"></div></div>
@@ -517,7 +530,6 @@ function store(){window._scr='store';
     const L=pc.dresses.slice().sort((a,b)=>(b.n||0)-(a.n||0));const has=pc.dresses.some(d=>d.n!=null);
     body=`<h3>عدد مرات خروج كل فستان</h3>`+(has?'':'<div class="warn">الملف ده قديم ومفيهوش العدد. حدّث من الكمبيوتر.</div>')+L.map(d=>stCard(d,'',"",`<div style="font-size:22px"><b>${d.n==null?'-':d.n}</b> <span class="mut">مرة خرج</span></div>`)).join('')}
   $('#v').innerHTML=`<div class="wrap">${meta.sync?`<button class="btn g" style="font-size:24px;padding:18px" onclick="bkAuto=0;store()">🔄 تحديث</button>`:''}<div class="mut">${esc(bkMsg)}</div>
-  <h3 style="margin:4px 0">🔔 تنبيهات (${al.length})</h3>${al.slice(0,stAll?99:3).map(a=>`<div style="background:#fff;border-right:6px solid ${a[0]};padding:8px 10px;border-radius:8px;margin:6px 0"><b>${a[1]}</b><div>${a[2]}</div></div>`).join('')||'<div class="msg">مفيش تنبيهات ✔</div>'}${al.length>3&&!stAll?`<button class="btn w" onclick="stAll=1;store()">كل التنبيهات (${al.length})</button>`:''}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0">${btn('out','📤 الخروج')}${btn('inv','📋 الجرد')}${btn('cal','📅 جدول الفساتين')}${btn('cnt','🔢 عدد الخروج')}${canFac?btn('fac','🏭 المصنع'):''}</div>
   ${body}
   <div class="mut" style="margin-top:12px">آخر تحديث من المحل: ${at?at.toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}):''}${age>=1?' <b style="color:#c0392b">(من '+age+' يوم)</b>':''}</div>
@@ -532,7 +544,7 @@ let bkF='out',bkQ='',bkAuto=0,bkMsg='',stR0='',stR1='',stP='all';
 const fd=x=>x?String(x).split('-').reverse().slice(0,2).join('/'):'';
 let scrStack=[];
 const SCRS={hub:hub,store:store,bk:bk,inq:inq,girls:girls,fac:fac,girl:girl,tday:tday,bdet:bdet,ddet:ddet,list:list,nums:nums,more:more,cat:cat};
-function navUpd(){const b=document.getElementById('hbk');if(!b)return;b.disabled=scrStack.length<2;const bar=document.getElementById('hbar');if(bar)bar.style.display=(window._scr==='hub')?'none':'flex'}
+function navUpd(){const b=document.getElementById('hbk');if(!b)return;b.disabled=scrStack.length<2;try{updBadge()}catch(e){}const bar=document.getElementById('hbar');if(bar)bar.style.display='flex'}
 function goBack(){
   if(scrStack.length<2)return hub();
   scrStack.pop();
@@ -962,4 +974,4 @@ boot();
 </script>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-</html>
+  </html>
