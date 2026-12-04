@@ -517,7 +517,10 @@ function mobBuild(oo){
     if(o.phones){x.phone=b.phone||'';x.phone2=b.phone2||''}if(o.money)x.rem=Math.max(0,remOf(b));
     if((b.addons||[]).length)x.addons=(b.addons||[]).filter(a=>String(a.n||'').trim()||num(a.a)).map(a=>({n:a.n||'',a:num(a.a)}));
     return x});
-  return {app:'miss-mirna-bookings',v:1,at:new Date().toISOString(),shop:S.settings.shop,opts:o,dresses:ds,bookings:bs};
+  const since=addDays(t,-150);
+  const perf=S.bookings.filter(b=>String(b.out||'')>=since).map(b=>({id:b.id,g:(String(b.girl||'').trim())||'بدون اسم',dr:b.dressId||'',d:b.out||'',n:b.name||'',h:b.handed?1:0,r:((b.payments||[]).length||num(paidOf(b))>0)?1:0}));
+  const pnote={};S.bookings.forEach(b=>{const t2=(S.prepNote||{})[b.id];if(t2)pnote[b.id]=t2});
+  return {app:'miss-mirna-bookings',v:1,at:new Date().toISOString(),shop:S.settings.shop,opts:o,dresses:ds,bookings:bs,perf:perf,pnote:pnote};
 }
 function mobDownload(){
   const f=mobBuild(),blob=new Blob([JSON.stringify(f)],{type:'text/plain'});
@@ -2214,4 +2217,4 @@ boot();
 <button class="fab" title="الرئيسية" onclick="go('home')">⌂</button>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             </html>
+ </html>
