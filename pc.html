@@ -124,6 +124,58 @@ const idbDel=k=>new Promise((res,rej)=>{const t=db.transaction('kv','readwrite')
 const idbAll=()=>new Promise((res,rej)=>{const out={};const q=db.transaction('kv').objectStore('kv').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};q.onerror=()=>rej(q.error)});
 let st=null;
 function save(){scheduleAuto();try{syncDirty()}catch(e){}clearTimeout(st);st=setTimeout(()=>idbPut('state',JSON.parse(JSON.stringify(S))).catch(e=>alert('تعذر الحفظ: '+e)),150)}
+/* ===== بيانات تجريبية للتجربة (كلها معلّمة demo) ===== */
+function demoHas(){return S.dresses.some(d=>d.demo)||S.bookings.some(b=>b.demo)}
+function demoClear(silent){
+  const nd=S.dresses.filter(d=>!d.demo).length,nb=S.bookings.filter(b=>!b.demo).length;
+  if(!silent&&!confirm('هيتشال كل الفساتين والحجوزات التجريبية بس. البيانات الحقيقية مش هتتأثر. تمام؟'))return;
+  S.dresses=S.dresses.filter(d=>!d.demo);S.bookings=S.bookings.filter(b=>!b.demo);
+  Object.keys(PH).forEach(k=>{if(S.dresses.every(d=>d.id!==k))delete PH[k]});
+  save();alert('تم مسح البيانات التجريبية. الفساتين: '+S.dresses.length+' — الحجوزات: '+S.bookings.length);go('settings');
+}
+function demoSeed(){
+  if(demoHas()&&!confirm('فيه بيانات تجريبية محمّلة بالفعل. أمسحها وأحمّل نسخة جديدة؟'))return;
+  S.dresses=S.dresses.filter(d=>!d.demo);S.bookings=S.bookings.filter(b=>!b.demo);
+  const T=today(),D=n=>{const d=new Date(T+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+  const items=[
+    ['باربي','ساتان أوف وايت بحمالات رفيعة',3500,'أوف وايت'],
+    ['مرميت','دانتيل فرنساوي بأكمام طويلة',4200,'عاجي'],
+    ['تواوك','شيفون بذيل طويل',2800,'بيج'],
+    ['جوميه','كريب مطفي بياقة عالية',3100,'أوف وايت'],
+    ['باربي','مطرز بالكريستال',5200,'أبيض'],
+    ['مرميت','ساتان ناعم بخصر مشدود',3300,'شامبانيا'],
+    ['تواوك','تول طبقات فستان سواريه',2500,'روز جولد'],
+    ['جوميه','دانتيل مطرز على تول',3900,'أوف وايت'],
+    ['باربي','حرير طبيعي بفتحة ظهر',4600,'أبيض'],
+    ['مرميت','أورجانزا بطيات',2950,'لبني'],
+    ['تواوك','مخمل بذيل قصير',3700,'نبيتي'],
+    ['جوميه','ساتان مطرز بحزام',4100,'أوف وايت']
+  ];
+  const ids=[];
+  items.forEach((it,i)=>{
+    let k=i+1,id;do{id='D-'+pad(k,3);k++}while(S.dresses.some(d=>d.id===id)||ids.includes(id));
+    ids.push(id);
+    S.dresses.push({id:id,uid:uid(),demo:true,old:'',desc:it[1],color:it[3],type:it[0],notes:'بيانات تجريبية',qty:1,rent:it[2],st:'in'});
+  });
+  /* ٢ فساتين من غير كود + واحد بكود مكرر (عشان شاشة تنضيف الأكواد) */
+  S.dresses.push({id:'',uid:uid(),demo:true,old:'',desc:'فستان من غير كود (تجريبي)',color:'أوف وايت',type:'باربي',notes:'بيانات تجريبية — من غير كود',qty:1,rent:3000,st:'in'});
+  S.dresses.push({id:'',uid:uid(),demo:true,old:'',desc:'فستان تاني من غير كود (تجريبي)',color:'عاجي',type:'مرميت',notes:'بيانات تجريبية — من غير كود',qty:1,rent:3400,st:'in'});
+  S.dresses.push({id:ids[2],uid:uid(),demo:true,old:'',desc:'نسخة بكود مكرر (تجريبي)',color:'بيج',type:'تواوك',notes:'بيانات تجريبية — كود مكرر',qty:1,rent:2600,st:'in'});
+  const mk=(dress,type,name,phone,out,ret,price,paid,returned)=>{
+    const id=nextBookingId();
+    S.bookings.push({id:id,demo:true,type:type,dressId:dress,name:name,phone:phone,address:'العنوان تجريبي',out:out,ret:ret,price:price,deposit:0,
+      body:{on:false,price:'',arrived:false},girl:'بنت 1',closure:'',m:{c:'',w:'',s:'',r:'',l:''},notes:'حجز تجريبي',
+      payments:paid>0?[{d:out,a:paid,n:'عند الحجز',m:'كاش'}]:[],returned:!!returned,handed:true,created:out});
+    return id;
+  };
+  mk(ids[1],'rent','عميلة تجريبية ١','01000000001',T,D(2),1200,500,false);          /* خارج النهاردة */
+  mk(ids[4],'rent','عميلة تجريبية ٢','01000000002',D(-10),D(-6),1500,1500,true);     /* رجع خلاص */
+  mk(ids[7],'rent','عميلة تجريبية ٣','01000000003',D(-7),D(-4),2000,800,false);      /* متأخر */
+  /* مستخدمين للتجربة (عشان ورقة الأكواد تطبع) */
+  if(!USERS().length){const base=[['مينا','owner'],['شكري','owner'],['محمود','store'],['بلال','supervisor'],['عادل','factory']];for(let i=1;i<=10;i++)base.push(['بنت '+i,'girl']);const L=USERS();base.forEach(([n,r])=>L.push({id:'u'+Date.now()+Math.random().toString(36).slice(2,5),n,r,s:'',c:rndCode(),on:true}));_syLast=''}
+  save();alert('تم تحميل البيانات التجريبية: '+S.dresses.filter(d=>d.demo).length+' فستان و'+S.bookings.filter(b=>b.demo).length+' حجوزات.\n(كلها معلّمة «تجريبي» — امسحها من نفس المكان)');go('home');
+}
+
 async function boot(){
   try{db=await idbOpen();}catch(e){document.body.innerHTML='<h2 style="padding:30px">المتصفح لا يسمح بحفظ البيانات. افتح الملف من Chrome أو Edge ولا تستخدم وضع التصفح الخفي.</h2>';return}
   S=await idbGet('state');
@@ -441,6 +493,7 @@ function usrLink(i){const y=SY(),u=USERS()[i];if(!y.url)return alert('اربط �
 VIEWS.users=()=>{const y=SY(),L=USERS();
   return `<h2>المستخدمين والأكواد</h2><div class="mut" style="margin-bottom:8px">كل شخص ليه كود خاص بيه. تقفل واحدة من هنا من غير ما يتأثر الباقي. القفل بيوصل لما الكمبيوتر يتزامن (لازم يكون مفتوح ومتصل). لازم المزامنة تكون شغالة. اللي اتحمل على موبايلها قبل القفل بيفضل على موبايلها لحد ما تفتح التطبيق بنت.</div>
   ${y.on?'':'<div class="banner">المزامنة مقفولة. شغّلها من "إرسال للموبايل" عشان الأكواد تشتغل.</div>'}
+  <div class="row" style="margin-bottom:8px"><button class="btn y" onclick="demoSeed()">🧪 تحميل بيانات تجريبية (12 فستان + 3 حجوزات)</button> <button class="btn w" onclick="demoClear()">🗑 مسح البيانات التجريبية</button></div>
   <div class="row" style="margin-bottom:8px"><button class="btn g" onclick="usrSeed()">⚡ تجهيز الموظفين (مينا، شكري، محمود، بلال، عادل + بنت 1 لـ بنت 10)</button> <button class="btn y" onclick="printCodes()">🖨 طباعة ورقة الأكواد</button></div>
   <div class="card"><b>إضافة مستخدم</b><div class="grid"><div class="f"><label>الاسم</label><input id="u_n"></div><div class="f"><label>الدور</label><select id="u_r" onchange="$('#u_sw').style.display=this.value==='girl'?'':'none'">${Object.entries(URO).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><div class="f" id="u_sw"><label>اسمها في المرتبات (لو مختلف)</label><select id="u_s"><option value="">نفس الاسم</option>${S.staff.map(x=>`<option>${esc(x.name)}</option>`).join('')}</select></div></div><button class="btn g" onclick="usrAdd()">+ إضافة</button></div>
   <table><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th></th></tr>${L.map((u,i)=>`<tr><td>${esc(u.n)}${u.s?'<div class="mut">'+esc(u.s)+'</div>':''}</td><td>${URO[u.r]}</td><td><b style="color:${u.on?'#2d7d4f':'#b3261e'}">${u.on?'شغّال':'مقفول'}</b></td><td><button class="btn sm" onclick="usrRen(${i})">✏ الاسم</button> <button class="btn y sm" onclick="usrLink(${i})">نسخ لينك الدخول</button> <button class="btn sm" onclick="usrOn(${i},${!u.on})">${u.on?'🔒 قفل الدخول':'فتح'}</button> <button class="btn sm" onclick="usrNew(${i})">كود جديد</button> <button class="btn r sm" onclick="usrDel(${i})">حذف</button></td></tr>`).join('')||'<tr><td colspan="4">لسه مفيش مستخدمين</td></tr>'}</table>`};
@@ -1346,4 +1399,4 @@ window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
 boot();
 </script>
 </body>
-</html>
+ </html>
