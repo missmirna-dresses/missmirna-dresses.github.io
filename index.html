@@ -225,7 +225,8 @@ function bdet(id){window._scr='bdet';window._bd=id;
     <div class="mut">حجز ${esc(b.id)}</div>
     ${b.rem!==undefined?`<div style="margin-top:6px;font-size:18px">الباقي: <b style="color:${b.rem>0?'#b3261e':'#2d7d4f'}">${esc(b.rem)}</b></div>`:''}
    </div>
-   ${(b.addons&&b.addons.length)?`<div class="dc" style="display:block"><h3 style="margin:2px 0 6px">التعديل / الإضافات</h3>${b.addons.map(a=>`<div style="display:flex;justify-content:space-between;font-size:17px"><span>${esc(a.n||'إضافة')}</span><b>${esc(a.a)}</b></div>`).join('')}</div>`:''}
+   ${(b.addons&&b.addons.length)?`<div class="dc" style="display:block"><h3 style="margin:2px 0 6px">التعديلات المطلوبة</h3>${b.addons.map(a=>`<div style="display:flex;justify-content:space-between;font-size:17px"><span>${esc(a.n||'إضافة')}</span>${a.a?`<b>${esc(a.a)}</b>`:''}</div>`).join('')}</div>`:''}
+   ${(b.m&&(b.m.c||b.m.w||b.m.s||b.m.r||b.m.l))?`<div class="dc" style="display:block"><h3 style="margin:2px 0 6px">المقاسات</h3>${[["الصدر",b.m.c],["الوسط",b.m.w],["الكتف",b.m.s],["دوران الكم",b.m.r],["طول الكم",b.m.l]].filter(x=>x[1]).map(x=>`<div style="display:flex;justify-content:space-between;font-size:17px"><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('')}</div>`:''}
    ${waBtn(txt,b.phone,null,b.phone2)}
    <div class="mut" style="background:#f2f2f2;border-radius:10px;padding:8px;font-size:14px">الرسالة الجاهزة: ${esc(txt)}</div>
    <button class="btn w" onclick="bk()">رجوع</button></div>`}
@@ -961,4 +962,4 @@ boot();
 </script>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-      </html>
+</html>
