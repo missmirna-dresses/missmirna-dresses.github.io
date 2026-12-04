@@ -20,6 +20,7 @@ header b{font-size:21px}
 .btn.g{background:#2e7d4f}.btn.y{background:#d4a24c;color:#2b1a05}.btn.w{background:#dfe8f5;color:#16365f}.btn.r{background:#b3261e}
 input,select,textarea{font-family:inherit;font-size:20px;padding:12px;border:2px solid #c3d1e6;border-radius:10px;width:100%;background:#fff}
 label{display:block;font-size:16px;color:#4a5f7a;margin:10px 0 3px}
+.bad{border:2px solid #b3261e!important;background:#fff5f5!important}
 .wrap{padding:12px 14px}
 .dc{display:flex;gap:12px;background:#fff;border-radius:16px;box-shadow:0 1px 4px #0002;margin:10px 0;padding:8px;align-items:center}
 .dc img,.dc .ph{width:84px;height:110px;object-fit:cover;border-radius:8px;background:#e6edf7;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:#a88}
@@ -30,17 +31,22 @@ label{display:block;font-size:16px;color:#4a5f7a;margin:10px 0 3px}
 .warn{background:#fff3cd;border-right:6px solid #d4a24c;padding:10px 12px;border-radius:8px;margin:10px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .prev img{max-width:100%;max-height:320px;border-radius:10px;margin-top:8px}
+#hbar{position:sticky;top:0;z-index:30;display:flex;gap:8px;background:#fff;padding:6px 12px;box-shadow:0 2px 6px #0002;direction:rtl}
+#hbar button{font-family:inherit;font-size:17px;border:0;border-radius:10px;padding:9px 16px;background:#dfe8f5;color:#16365f;width:auto;margin:0;flex:none}
+#hbar button.h{background:#1f4e8c;color:#fff}
+#hbar button[disabled]{opacity:.4}
 
 .cg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .cc{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px #0002;break-inside:avoid}
 .cc .im{height:200px;background:#e6edf7;display:flex;align-items:center;justify-content:center;color:#a88;font-size:14px}
 .cc img{width:100%;height:100%;object-fit:cover}
 .cc .tx{padding:8px 10px;font-size:15px;line-height:1.5}.cc .tx b{font-size:19px}
-@media print{header,.bar,.noprint{display:none!important}body{background:#fff;padding:0;font-size:12px}.cg{grid-template-columns:repeat(3,1fr);gap:4mm}.cc{box-shadow:none;border:1px solid #444;height:84mm}.cc .im{height:54mm}.cc .tx{font-size:12px}.cc .tx b{font-size:17px}@page{size:A4;margin:8mm}}
+@media print{header,#hbar,.bar,.noprint{display:none!important}body{background:#fff;padding:0;font-size:12px}.cg{grid-template-columns:repeat(3,1fr);gap:4mm}.cc{box-shadow:none;border:1px solid #444;height:84mm}.cc .im{height:54mm}.cc .tx{font-size:12px}.cc .tx b{font-size:17px}@page{size:A4;margin:8mm}}
 </style>
 </head>
 <body>
 <header style="flex-wrap:wrap"><b><span style="display:inline-block;width:38px;height:38px;border-radius:50%;background:#fff;color:#1f4e8c;text-align:center;line-height:38px;margin-left:10px">👰</span>ميس ميرنا</b><span id="cnt"></span><div id="dmb" style="width:100%"></div></header>
+<div id="hbar"><button id="hbk" onclick="goBack()">‹ رجوع</button><button class="h" onclick="hub()">🏠 الرئيسية</button></div>
 <div id="v"></div>
 <script>
 'use strict';
@@ -74,10 +80,13 @@ function home(){const r=meta.role;
 function hub(){window._scr='hub';autoSync();
   const X=stData(),t=today();let o=0,r=0,l=0,cards='';
   if(X){const act=X.act;const tOut=act.filter(b=>b.st==='booked'&&b.out===t),tRet=act.filter(b=>b.st==='out'&&b.ret===t);o=tOut.length;r=tRet.length;l=X.late.length;
-    cards=tOut.map(b=>`<div class="dc" style="display:block"><b>${esc(b.dressId)}</b> · ${esc(b.name)}<div class="mut">خروج النهاردة</div></div>`).join('')+tRet.map(b=>`<div class="dc" style="display:block"><b>${esc(b.dressId)}</b> · ${esc(b.name)}<div class="mut">راجع النهاردة</div></div>`).join('')+X.late.map(b=>`<div class="dc" style="display:block"><b>${esc(b.dressId)}</b> · ${esc(b.name)} <span style="float:left;background:#ffe0e0;color:#b00;border-radius:8px;padding:2px 8px;font-size:13px">متأخر ${b.late} يوم</span><div class="mut">كان لازم يرجع ${fd(b.ret)}</div></div>`).join('')}
+    const cc=(b,lab)=>`<div class="dc" style="display:block;cursor:pointer" onclick="bdet('${b.id}')"><b>${esc(b.dressId)}</b> · ${esc(b.name)}<div class="mut">${lab}</div></div>`;
+    cards=tOut.map(b=>cc(b,'خروج النهاردة')).join('')+tRet.map(b=>cc(b,'راجع النهاردة')).join('')+X.late.map(b=>`<div class="dc" style="display:block;cursor:pointer" onclick="bdet('${b.id}')"><b>${esc(b.dressId)}</b> · ${esc(b.name)} <span style="float:left;background:#ffe0e0;color:#b00;border-radius:8px;padding:2px 8px;font-size:13px">متأخر ${b.late} يوم</span><div class="mut">كان لازم يرجع ${fd(b.ret)}</div></div>`).join('')}
   $('#cnt').textContent=D.length+' فستان';
   $('#v').innerHTML=`<div class="wrap">
-  <div class="kp"><div><b>${o}</b>خارجة النهاردة</div><div><b>${r}</b>راجعة</div><div><b>${l}</b>متأخر</div></div>
+  <input id="hq" placeholder="🔍 بحث سريع: كود، اسم عميلة، أو نوع" value="${esc(hq)}" oninput="hq=this.value;hqRender()">
+  <div id="hqr"></div>
+  <div class="kp"><div role="button" onclick="tday('out')" style="cursor:pointer"><b>${o}</b>خارجة النهاردة</div><div role="button" onclick="tday('ret')" style="cursor:pointer"><b>${r}</b>راجعة</div><div role="button" onclick="tday('late')" style="cursor:pointer"><b>${l}</b>متأخر</div></div>
   <button class="btn y" style="font-size:24px;padding:26px 18px;text-align:right;border-radius:22px" onclick="edit(null)">📷 صوّر فستان جديد<small style="display:block;font-size:15px;font-weight:normal;margin-top:6px">صوّره، اكتب نوعه ولونه، وخد الكود لوحده</small></button>
   <div class="hb"><button class="btn" onclick="list()">👗 الفساتين</button><button class="btn" onclick="bk()">📅 الحجز</button><button class="btn" onclick="store()">🏬 المخزن</button><button class="btn w" onclick="nums()">📊 الأرقام</button></div>
   <h3 style="margin:16px 2px 6px;font-size:18px">النهاردة</h3>
@@ -88,6 +97,135 @@ function hub(){window._scr='hub';autoSync();
   <div class="hb"><button class="btn w" style="font-size:16px;padding:12px" onclick="more()">نسخة احتياطية</button><button class="btn w" style="font-size:16px;padding:12px" onclick="cat()">الكتالوج</button></div>
   ${meta.demo?'':'<button class="btn w" style="font-size:16px;padding:12px" onclick="demoStart()">🧪 وضع التجربة (بيانات تجريبية)</button>'}
   </div>`}
+
+/* ===== تفاصيل الحجز / الفستان + واتساب ===== */
+function waNum(p){let n=String(p||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('0'))n='20'+n.slice(1);return n}
+function waOk(p){return waNum(p).length>=10}
+function waMsg(b,d){
+  const nm=b.name||'',code=b.dressId||'';
+  const ds=[d&&d.desc,d&&d.color].filter(Boolean).join(' ');
+  const item=code+(ds?' ('+ds+')':'');
+  if(b.st==='out'){
+    if(b.late>0)return 'أهلاً '+nm+'، فستانك '+item+' كان المفروض يرجع يوم '+fd(b.ret)+'. ممكن نتفق على ميعاد الرجوع؟ شكراً - ميس ميرنا';
+    return 'أهلاً '+nm+'، تذكير بميعاد رجوع فستانك '+item+' يوم '+fd(b.ret)+'. شكراً - ميس ميرنا';
+  }
+  return 'أهلاً '+nm+'، تذكير بميعاد استلام فستانك '+item+' يوم '+fd(b.out)+'. مستنيينك - ميس ميرنا';
+}
+function waSend(txt,phone){
+  const n=waNum(phone);if(n.length<10)return alert('رقم العميلة مش موجود');
+  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank');
+}
+function bkOf(id){return ((meta.pc&&meta.pc.bookings)||[]).find(b=>b.id===id)}
+function drOf(code){return ((meta.pc&&meta.pc.dresses)||[]).find(d=>d.id===code)||{}}
+function waBtn(txt,phone,lbl2){
+  const can=waOk(phone);
+  const safe=JSON.stringify(txt).replace(/"/g,'&quot;');
+  return `<button class="btn ${can?'g':'w'}" ${can?'':'disabled style="opacity:.5"'} onclick="${can?`waSend(${safe},'${esc(phone)}')`:'0'}">💬 ${lbl2||'واتساب للعميلة'}${can?'':' (مفيش رقم)'}</button>`;
+}
+function bdet(id){window._scr='bdet';window._bd=id;
+  const b=bkOf(id);
+  if(!b){$('#v').innerHTML='<div class="wrap"><div class="mut">الحجز مش موجود في آخر نسخة من الكمبيوتر. دوس تحديث.</div><button class="btn w" onclick="bk()">رجوع</button></div>';return}
+  const d=drOf(b.dressId);
+  const tag=b.st==='out'?'بره عند العميلة':'محجوز جاي';
+  const col=b.st==='out'?'#c0392b':'#d4a24c';
+  const txt=waMsg(b,d);
+  $('#v').innerHTML=`<div class="wrap">
+   <div class="dc" style="display:block">${d.photo?`<img src="${d.photo}" style="width:100%;max-height:300px;object-fit:cover;border-radius:12px" onclick="viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}
+    <div style="padding-top:8px"><b style="font-size:20px">${esc(b.dressId)}</b> <span style="background:${col};color:#fff;border-radius:8px;padding:2px 10px;font-size:13px;font-weight:bold">${tag}${b.late?' - متأخر '+b.late+' يوم':''}</span>
+     <div style="margin-top:4px">${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div></div></div>
+   <div class="dc" style="display:block">
+    <h3 style="margin:2px 0 6px">العميلة</h3>
+    <div style="font-size:19px"><b>${esc(b.name||'')}</b></div>
+    ${b.phone?`<div style="font-size:18px"><a href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a></div>`:'<div class="mut">مفيش رقم تليفون في الحجز</div>'}
+   </div>
+   <div class="dc" style="display:block">
+    <h3 style="margin:2px 0 6px">التواريخ</h3>
+    <div>خروج: <b>${fd(b.out)}</b> · رجوع: <b>${fd(b.ret)}</b></div>
+    <div class="mut">حجز ${esc(b.id)}</div>
+    ${b.rem!==undefined?`<div style="margin-top:6px;font-size:18px">الباقي: <b style="color:${b.rem>0?'#b3261e':'#2d7d4f'}">${esc(b.rem)}</b></div>`:''}
+   </div>
+   ${waBtn(txt,b.phone)}
+   <div class="mut" style="background:#f2f2f2;border-radius:10px;padding:8px;font-size:14px">الرسالة الجاهزة: ${esc(txt)}</div>
+   <button class="btn w" onclick="bk()">رجوع</button></div>`}
+
+function needMore(d,list){
+  const qty=Math.max(1,+(d.qty||1)),outs=+(d.n||0);
+  const act=list.filter(b=>b.st==='out'||b.st==='booked');
+  let overlap=false;
+  for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){
+    if(act[i].out<=act[j].ret&&act[j].out<=act[i].ret)overlap=true;
+  }
+  if(overlap)return 'فيه حجزين متعارضين على نفس الفستان في نفس الفترة. محتاج قطعة زيادة؟';
+  if(qty===1&&outs>=6)return 'الفستان خرج '+outs+' مرة وفيه قطعة واحدة بس. محتاج قطعة زيادة؟';
+  if(qty===1&&act.length>=2)return 'عليه '+act.length+' حجوزات والقطعة واحدة. محتاج قطعة زيادة؟';
+  return '';
+}
+function ddet(x){window._scr='ddet';window._dd=x;
+  const loc=D.find(d=>d.uid===x);
+  const code=loc?lbl(loc):x;
+  const d=loc?{id:code,desc:loc.desc,type:loc.type,color:loc.color,photo:loc.photo,qty:loc.qty,by:loc.by,n:0}:drOf(x);
+  const all=((meta.pc&&meta.pc.bookings)||[]).filter(y=>y.dressId===code).sort((a,b)=>a.out<b.out?1:-1);
+  const act=all.find(y=>y.st==='out')||all[0];
+  const txt=act?waMsg(act,d):'';
+  const nm=needMore(d,all);
+  $('#v').innerHTML=`<div class="wrap">
+   <div class="dc" style="display:block">${d.photo?`<img src="${d.photo}" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px" onclick="viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}
+    <div style="padding-top:8px"><b style="font-size:20px">${esc(code)}</b>
+     <div style="margin-top:4px">${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div>
+     <div style="margin-top:6px;font-size:17px">عدد القطع: <b>${Math.max(1,+(d.qty||1))}</b> · خرج: <b>${+(d.n||0)}</b> مرة</div>
+     ${d.by?`<div class="mut">سجّله: ${esc(d.by)}</div>`:''}
+     ${loc&&!loc.code?'<div class="mut">(الكود هيتحدد في الكمبيوتر)</div>':''}</div></div>
+   ${nm?`<div style="background:#fff3cd;color:#5a4300;border-radius:12px;padding:10px;font-size:16px"><b>خد بالك:</b> ${esc(nm)}</div>`:''}
+   ${all.length?`<h3 style="margin:6px 2px">حجوزات الفستان (${all.length})</h3>`+all.map(b=>{
+      const tag=b.st==='out'?'بره':'محجوز';
+      return `<div class="dc" style="cursor:pointer" onclick="bdet('${b.id}')">
+       <div><b>${esc(b.name||'')}</b> <span style="background:${b.st==='out'?'#c0392b':'#d4a24c'};color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold">${tag}${b.late?' - متأخر '+b.late+' يوم':''}</span>
+       <div class="mut">خروج: ${fd(b.out)} · رجوع: ${fd(b.ret)}</div>
+       ${b.rem!==undefined?`<div class="mut">باقي: ${esc(b.rem)}</div>`:''}</div></div>`}).join('')
+     :'<div class="mut">مفيش حجوزات حالية على الفستان ده.</div>'}
+   ${act?waBtn(txt,act.phone):''}
+   ${act?`<div class="mut" style="background:#f2f2f2;border-radius:10px;padding:8px;font-size:14px">الرسالة الجاهزة: ${esc(txt)}</div>`:''}
+   ${loc?`<button class="btn y" onclick="edit('${loc.uid}')">✏️ تعديل بيانات الفستان</button>`:''}
+   <button class="btn w" onclick="scr()">رجوع</button></div>`}
+
+/* ===== بحث سريع (الرئيسية) ===== */
+let hq='';
+function hqRender(){
+  const box=document.getElementById('hqr');if(!box)return;
+  const q=(hq||'').trim();if(!q){box.innerHTML='';return}
+  const pc=meta.pc||{dresses:[],bookings:[]};
+  const bs=(pc.bookings||[]).filter(b=>[b.name,b.phone,b.dressId,b.id].join(' ').includes(q)).slice(0,6);
+  const ds=(pc.dresses||[]).filter(d=>[d.id,d.old,d.desc,d.type,d.color].join(' ').includes(q)).slice(0,6);
+  const lo=D.filter(d=>[lbl(d),d.old,d.desc,d.type,d.color].join(' ').includes(q)).slice(0,6);
+  const out=[]
+  const th=ph=>ph?`<img src="${ph}">`:'<div class="ph">مفيش صورة</div>';
+  bs.forEach(b=>{const dd0=(pc.dresses||[]).find(x=>x.id===b.dressId)||{};out.push(`<div class="dc" style="cursor:pointer" onclick="bdet('${b.id}')">${th(dd0.photo)}<div><b>${esc(b.dressId)}</b> · ${esc(b.name||'')}<div class="mut">حجز · خروج ${fd(b.out)} · رجوع ${fd(b.ret)}</div></div></div>`)});
+  ds.forEach(d=>out.push(`<div class="dc" style="cursor:pointer" onclick="ddet('${d.id}')">${th(d.photo)}<div><b>${esc(d.id)}</b><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div></div></div>`));
+  lo.forEach(d=>out.push(`<div class="dc" style="cursor:pointer" onclick="ddet('${d.uid}')"><div><b>${esc(lbl(d))}</b><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div></div></div>`));
+  box.innerHTML=out.join('')||'<div class="mut" style="margin:10px 0">مفيش نتائج</div>';
+}
+function hqClear(){hq='';const i=document.getElementById('hq');if(i)i.value='';hqRender()}
+
+/* ===== قايمة اليوم من الصناديق التلاتة ===== */
+let tdK='out';
+function tday(k){window._scr='tday';if(k)tdK=k;
+  const X=stData(),t=today();
+  if(!X){$('#v').innerHTML='<div class="wrap"><div class="mut">لسه مفيش بيانات من المحل. دوس تحديث الأول.</div><button class="btn w" onclick="hub()">رجوع</button></div>';return}
+  const {act,ds,late}=X;
+  const o=act.filter(b=>b.st==='booked'&&b.out===t),r=act.filter(b=>b.st==='out'&&b.ret===t);
+  const L=tdK==='out'?o:tdK==='ret'?r:late;
+  const lbl=tdK==='out'?'خارجة النهاردة':tdK==='ret'?'راجعة النهاردة':'متأخرة';
+  const bt=(k,l,n,c)=>`<button class="btn" style="background:${c};padding:12px 2px;flex:1;font-size:15px;${tdK===k?'outline:3px solid #333':''}" onclick="tday('${k}')">${l}<br>${n}</button>`;
+  $('#v').innerHTML=`<div class="wrap">
+  <div style="display:flex;gap:6px;margin:8px 0">${bt('out','خارجة النهاردة',o.length,'#d4a24c')}${bt('ret','راجعة',r.length,'#c0392b')}${bt('late','متأخر',late.length,'#7a1410')}</div>
+  <h3 style="margin:10px 2px">${lbl} (${L.length})</h3>
+  ${L.map(b=>{const d=ds[b.dressId]||{};
+    const tag=b.late?'متأخر '+b.late+' يوم':(b.st==='out'?'بره':'هتخرج');
+    return stCard(d,tag,b.st==='out'?'#c0392b':'#d4a24c',
+     `<div><b>${esc(b.name)}</b></div>${b.phone?`<div><a href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a></div>`:''}
+      <div class="mut">خروج: ${fd(b.out)} · رجوع: ${fd(b.ret)}</div>
+      <div class="mut">حجز ${esc(b.id)}${b.rem?' · باقي: '+esc(b.rem):''}</div>`).replace('<div class="dc">','<div class="dc" onclick="bdet(\''+b.id+'\')" style="cursor:pointer">')}).join('')||'<div class="mut" style="margin:16px 0">مفيش حاجة هنا ✔</div>'}
+  <button class="btn w" style="margin-top:12px" onclick="hub()">رجوع</button></div>`}
 
 /* ===== الأرقام ===== */
 function nums(){window._scr='nums';const X=stData();
@@ -123,10 +261,7 @@ async function demoStart(){if(meta.demo)return;if(!confirm('تشغيل وضع ا
   meta.demoBak={sync:meta.sync,role:meta.role,uname:meta.uname,pc:meta.pc,q:meta.q,name:meta.name,locked:meta.locked,hadName:'name'in meta};
   meta.demo={steps:{},notes:[],n:0,pre:D.map(d=>d.uid)};
   DEMO.owner.data.dresses.concat([]).forEach(()=>0);
-  [['D-001','فستان زفاف ساتان بحمالات','أوف وايت','باربي'],['D-002','فستان سواريه دانتيل','وردي','مرميت'],['D-003','فستان مرميت شيفون','أبيض','تواوك'],['D-004','فستان خطوبة كريب','أزرق','جوميه'],['D-005','فستان سهرة مطرز','أسود','باربي'],['D-006','فستان زفاف عاجي','عاجي','دانتيل'],['D-007','فستان سواريه تول','روز جولد','تواوك'],['D-008','فستان زفاف حرير','أبيض','باربي'],['D-009','فستان خطوبة ساتان','شامبانيا','مرميت'],['D-010','فستان سهرة مخمل','نبيتي','جوميه'],['D-011','فستان زفاف أورجانزا','أوف وايت','مرميت'],['D-012','فستان سواريه دانتيل','لبني','تواوك']].forEach((x,i)=>D.push({uid:'demo-'+i,code:x[0],old:'',desc:x[1],color:x[2],type:x[3],qty:1,rent:'',sale:'',notes:'',mod:'1'}));
-  D.push({uid:'demo-nc1',code:'',old:'',desc:'فستان من غير كود (تجريبي)',color:'أوف وايت',type:'باربي',qty:1,rent:'',sale:'',notes:'',mod:'1'});
-  D.push({uid:'demo-nc2',code:'',old:'',desc:'فستان تاني من غير كود (تجريبي)',color:'عاجي',type:'مرميت',qty:1,rent:'',sale:'',notes:'',mod:'1'});
-  D.push({uid:'demo-dup',code:'D-003',old:'',desc:'نسخة بكود مكرر (تجريبي)',color:'بيج',type:'تواوك',qty:1,rent:'',sale:'',notes:'',mod:'1'});
+  [['D-001','فستان زفاف','أبيض','ذيل طويل'],['D-002','فستان سواريه','وردي','باربي'],['D-003','فستان مرميت','أبيض','مرميت'],['D-004','فستان خطوبة','أزرق','ستان'],['D-005','فستان سهرة','أسود','كريب'],['D-006','فستان زفاف','عاجي','دانتيل']].forEach((x,i)=>D.push({uid:'demo-'+i,code:x[0],old:'',desc:x[1],color:x[2],type:x[3],qty:1,rent:'',sale:'',notes:'',mod:'1'}));
   meta.name=meta.name||'تجربة';await persist();demoGo('owner')}
 async function demoClear(){if(!confirm('مسح التجربة ورجوع بياناتك الحقيقية زي ما كانت؟'))return;const ds=meta.demo;if(!ds)return;
   for(let i=D.length-1;i>=0;i--)if(!ds.pre.includes(D[i].uid))D.splice(i,1);
@@ -173,12 +308,14 @@ async function stepSet(bk,step,on){if(!on&&!confirm('إلغاء الخطوة د�
   const st=meta.pc.steps=meta.pc.steps||{},c=st[bk]=st[bk]||{};if(on)c[step]={at:op.at,who:meta.uname||meta.name||''};else delete c[step];
   meta.q=meta.q||[];meta.q.push(op);await persist();scr();await flushQ();scr()}
 function facBody(pc,can){const wo=pc.wo||[],S=pc.steps||{};
-  return `<h3>🏭 شغل المصنع (${wo.length})</h3>`+(wo.map(b=>{const m=b.m||{},c=S[b.id]||{};
-    return `<div class="dc" style="display:block"><b>${esc(b.dressId)}</b> <span class="mut">حجز ${esc(b.id)}</span> ${c.fdone?'<span style="background:#2d7d4f;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px">✔ خلّص</span>':''}
-    <div>${esc([b.desc,b.type,b.color].filter(Boolean).join(' - '))}</div><div class="mut">العميلة: ${esc(b.name||'')} · خروج ${fd(b.out)}${b.body?' · بدي: '+esc(b.body):''}</div>
+  const dmap={};(pc.dresses||[]).forEach(d=>dmap[d.id]=d);
+  return `<h3>🏭 شغل المصنع (${wo.length})</h3>`+(wo.map(b=>{const m=b.m||{},c=S[b.id]||{};const dd0=dmap[b.dressId]||{};
+    const ph0=dd0.photo?`<img src="${dd0.photo}" style="width:110px;height:140px;object-fit:cover;border-radius:10px;flex:none" onclick="viewImg(this.src)">`:'<div style="width:110px;height:140px;border-radius:10px;background:#e6edf7;color:#8898aa;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none">مفيش صورة</div>';
+    return `<div class="dc" style="display:block"><div style="display:flex;gap:10px;align-items:flex-start">${ph0}<div style="flex:1"><b>${esc(b.dressId)}</b> <span class="mut">حجز ${esc(b.id)}</span> ${c.fdone?'<span style="background:#2d7d4f;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px">✔ خلّص</span>':''}
+    <div>${esc([b.desc,b.type,b.color].filter(Boolean).join(' - '))}</div><div class="mut">العميلة: ${esc(b.name||'')} · خروج ${fd(b.out)}${b.body?' · بدي: '+esc(b.body):''}</div></div></div>
     <table style="width:100%;font-size:14px;text-align:center;border-collapse:collapse"><tr><td>صدر</td><td>وسط</td><td>كتف</td><td>دوران كم</td><td>طول كم</td></tr><tr style="font-weight:bold"><td>${esc(m.c||'-')}</td><td>${esc(m.w||'-')}</td><td>${esc(m.s||'-')}</td><td>${esc(m.r||'-')}</td><td>${esc(m.l||'-')}</td></tr></table>
     ${b.notes?`<div style="background:#fff3cd;border-radius:8px;padding:6px 8px;margin-top:4px">تعديلات: ${esc(b.notes)}</div>`:''}
-    ${can?`<button class="btn ${c.fdone?'g':'y'}" style="margin-top:6px" onclick="stepSet('${esc(b.id)}','fdone',${c.fdone?0:1})">${c.fdone?'✔ خلّصت (دوس للتراجع)':'✔ خلّصت وجاهز'}</button>`:''}</div>`}).join('')||'<div class="mut">مفيش شغل في المصنع</div>')}
+    ${can?`<button class="btn ${c.fdone?'g':'y'}" style="margin-top:6px" onclick="stepSet('${esc(b.id)}','fdone',${c.fdone?0:1})">${c.fdone?'✔ خلّصت (دوس للتراجع)':'✔ خلّصت وجاهز'}</button>`:''}</div></div>`}).join('')||'<div class="mut">مفيش شغل في المصنع</div>')}
 function fac(){window._scr='fac';autoSync();const pc=meta.pc;
   if(!pc){$('#v').innerHTML=`<div class="wrap"><h3>🏭 المصنع</h3><div class="mut">${esc(bkMsg)||'لسه مفيش بيانات. دوس تحديث.'}</div><button class="btn g" onclick="bkAuto=0;fac()">🔄 تحديث</button></div>`;return}
   $('#v').innerHTML=`<div class="wrap">${meta.sync?`<button class="btn g" style="font-size:24px;padding:18px" onclick="bkAuto=0;fac()">🔄 تحديث</button>`:''}<div class="mut">${esc(bkMsg)}</div>${facBody(pc,meta.role==='factory')}<div class="mut" style="margin-top:12px">${esc(meta.uname||'')}</div></div>`}
@@ -207,7 +344,7 @@ function stData(){const pc=meta.pc;if(!pc)return null;const ds={};pc.dresses.for
   const dbl=[];pc.dresses.forEach(d=>{if((d.qty||1)>1)return;const L=act.filter(b=>b.dressId===d.id).sort((a,b)=>a.out<b.out?-1:1);
     for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j];if(A.out<=B.ret&&B.out<=A.ret){dbl.push([d,A,B]);}}});
   return {pc,ds,act,dbl,late:act.filter(b=>b.late>0),sold:pc.dresses.filter(d=>d.st==='sold')}}
-const stCard=(d,tag,col,extra)=>`<div class="dc">${d&&d.photo?`<img src="${d.photo}">`:'<div class="ph">بدون صورة</div>'}<div><b>${esc(d?d.id:'')}</b> ${tag?`<span style="background:${col};color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold">${tag}</span>`:''}<div>${esc(d?[d.desc,d.type,d.color].filter(Boolean).join(' - '):'')}</div>${extra||''}</div></div>`;
+const stCard=(d,tag,col,extra)=>`<div class="dc">${d&&d.photo?`<img src="${d.photo}">`:'<div class="ph">مفيش صورة</div>'}<div><b>${esc(d?d.id:'')}</b> ${tag?`<span style="background:${col};color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold">${tag}</span>`:''}<div>${esc(d?[d.desc,d.type,d.color].filter(Boolean).join(' - '):'')}</div>${extra||''}</div></div>`;
 function stPrep(b,act,ds){const d=ds[b.dressId]||{};if((d.qty||1)>1)return '<div class="mut">فيه أكتر من قطعة، راجع الجرد</div>';
   const pv=act.filter(x=>x!==b&&x.dressId===b.dressId&&(x.st==='out'||x.out<b.out)&&x.ret<=b.ret).sort((x,y)=>x.ret<y.ret?1:-1)[0];
   if(!pv)return '<div style="background:#eaf6ee;border-radius:8px;padding:4px 8px;margin-top:4px">✔ جوه المحل، جهّزه</div>';
@@ -273,7 +410,27 @@ let stAll=0;
 /* ===== الحجوزات والعملاء (من الكمبيوتر، قراءة فقط) ===== */
 let bkF='out',bkQ='',bkAuto=0,bkMsg='';
 const fd=x=>x?String(x).split('-').reverse().slice(0,2).join('/'):'';
-function scr(){const f={hub:hub,store:store,bk:bk,fac:fac,girl:girl,lock:lockScr}[window._scr];if(f)f()}
+let scrStack=[];
+const SCRS={hub:hub,store:store,bk:bk,fac:fac,girl:girl,tday:tday,bdet:bdet,ddet:ddet,list:list,nums:nums,more:more,cat:cat};
+function navUpd(){const b=document.getElementById('hbk');if(!b)return;b.disabled=scrStack.length<2;const bar=document.getElementById('hbar');if(bar)bar.style.display=(window._scr==='hub')?'none':'flex'}
+function goBack(){
+  if(scrStack.length<2)return hub();
+  scrStack.pop();
+  const t=scrStack[scrStack.length-1];
+  window._bd=t.bd;window._dd=t.dd;if(t.tk)tdK=t.tk;
+  const f=SCRS[t.s]||hub;f();
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const v=document.getElementById('v');if(!v)return;
+  new MutationObserver(()=>{
+    const s=window._scr,t=scrStack[scrStack.length-1];
+    if(!t||t.s!==s||t.bd!==window._bd||t.dd!==window._dd)scrStack.push({s:s,bd:window._bd,dd:window._dd,tk:tdK});
+    if(scrStack.length>40)scrStack.shift();
+    navUpd();
+  }).observe(v,{childList:true});
+  navUpd();
+});
+function scr(){const f={hub:hub,store:store,bk:bk,fac:fac,girl:girl,lock:lockScr,tday:tday,bdet:bdet,ddet:ddet}[window._scr];if(f)f()}
 function autoSync(){if(meta.sync&&!bkAuto){bkAuto=1;bkSync(false)}}
 let qBusy=false;
 async function post_(body){const y=meta.sync;const r=await fetch(y.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({code:y.t},body))});return await r.json()}
@@ -314,8 +471,8 @@ function bk(){window._scr='bk';
   const m=(t,x)=>!bkQ||t.includes(bkQ);
   const dtxt=d=>d?[d.id,d.old,d.desc,d.type,d.color].join(' '):'';
   const btxt=b=>[b.name,b.phone,b.dressId,b.id,dtxt(ds[b.dressId])].join(' ');
-  const fb=(b,tag,col)=>{const d=ds[b.dressId]||{};return `<div class="dc">${d.photo?`<img src="${d.photo}" onclick="event.stopPropagation();viewImg(this.src)">`:'<div class="ph">بدون صورة</div>'}<div><b>${esc(b.dressId)}</b> <span style="background:${col};color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold">${tag}${b.late?' - متأخر '+b.late+' يوم':''}</span><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div><div><b>${esc(b.name)}</b></div>${b.phone?`<div><a href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a></div>`:''}<div class="mut">${b.st==='out'?'خروج':'هتخرج'}: ${fd(b.out)} · ${b.st==='out'?'رجوع':'هترجع'}: ${fd(b.ret)}</div><div class="mut">حجز ${esc(b.id)}${b.rem?' · باقي: '+b.rem:''}</div></div></div>`};
-  const fi=d=>{const nx=bkd.find(b=>b.dressId===d.id);return `<div class="dc">${d.photo?`<img src="${d.photo}" onclick="event.stopPropagation();viewImg(this.src)">`:'<div class="ph">بدون صورة</div>'}<div><b>${esc(d.id)}</b> <span style="background:#2d7d4f;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold">جوه المحل</span><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div>${nx?`<div class="mut">محجوز جاي: ${esc(nx.name)} من ${fd(nx.out)}</div>`:''}</div></div>`};
+  const fb=(b,tag,col)=>{const d=ds[b.dressId]||{};return `<div class="dc" onclick="bdet('${b.id}')" style="cursor:pointer">${d.photo?`<img src="${d.photo}" onclick="event.stopPropagation();viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}<div><b>${esc(b.dressId)}</b> <span style="background:${col};color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold">${tag}${b.late?' - متأخر '+b.late+' يوم':''}</span><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div><div><b>${esc(b.name)}</b></div>${b.phone?`<div><a href="tel:${esc(b.phone)}">📞 ${esc(b.phone)}</a></div>`:''}<div class="mut">${b.st==='out'?'خروج':'هتخرج'}: ${fd(b.out)} · ${b.st==='out'?'رجوع':'هترجع'}: ${fd(b.ret)}</div><div class="mut">حجز ${esc(b.id)}${b.rem?' · باقي: '+b.rem:''}</div></div></div>`};
+  const fi=d=>{const nx=bkd.find(b=>b.dressId===d.id);return `<div class="dc" onclick="ddet('${d.id}')" style="cursor:pointer">${d.photo?`<img src="${d.photo}" onclick="event.stopPropagation();viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}<div><b>${esc(d.id)}</b> <span style="background:#2d7d4f;color:#fff;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold">جوه المحل</span><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div>${nx?`<div class="mut">محجوز جاي: ${esc(nx.name)} من ${fd(nx.out)}</div>`:''}</div></div>`};
   let rows;
   if(bkQ){rows=out.filter(b=>m(btxt(b))).map(b=>fb(b,'بره','#c0392b')).concat(bkd.filter(b=>m(btxt(b))).map(b=>fb(b,'محجوز','#d4a24c'))).concat(inn.filter(d=>m(dtxt(d))).map(fi))}
   else rows=bkF==='in'?inn.map(fi):bkF==='out'?out.map(b=>fb(b,'بره','#c0392b')):bkd.map(b=>fb(b,'محجوز','#d4a24c'));
@@ -333,7 +490,7 @@ async function bkLoad(inp){const f=inp.files[0];if(!f)return;let d;try{d=JSON.pa
   if(!d||d.app!=='miss-mirna-bookings'||!Array.isArray(d.bookings)||!Array.isArray(d.dresses))return alert('ده مش ملف الحجوزات من الكمبيوتر');
   meta.pc=d;await persist();bk()}
 function list2(){const v=q;list();const i=$('#q');i.focus();i.setSelectionRange(v.length,v.length)}
-const row=d=>`<div class="dc" onclick="edit('${d.uid}')">${d.photo?`<img src="${d.photo}" onclick="event.stopPropagation();viewImg(this.src)">`:'<div class="ph">بدون صورة</div>'}<div><b>${esc(lbl(d))}</b>${d.code?'':' <span class="mut">(الكود هيتحدد في الكمبيوتر)</span>'}${d.old?` <span class="mut">(قديم: ${esc(d.old)})</span>`:''}<div>${esc(d.desc)}</div>${d.by?`<div class="mut">سجّله: ${esc(d.by)}</div>`:''}${d.type?`<div><b style="color:#7a3d55">${esc(d.type)}</b></div>`:''}<div class="mut">${esc(d.color)}${(d.qty||1)>1?' · عدد القطع '+esc(d.qty):''}</div></div></div>`;
+const row=d=>`<div class="dc" onclick="ddet('${d.uid}')">${d.photo?`<img src="${d.photo}" onclick="event.stopPropagation();viewImg(this.src)">`:'<div class="ph">مفيش صورة</div>'}<div><b>${esc(lbl(d))}</b>${d.code?'':' <span class="mut">(الكود هيتحدد في الكمبيوتر)</span>'}${d.old?` <span class="mut">(قديم: ${esc(d.old)})</span>`:''}<div>${esc(d.desc)}</div>${d.by?`<div class="mut">سجّله: ${esc(d.by)}</div>`:''}${d.type?`<div><b style="color:#7a3d55">${esc(d.type)}</b></div>`:''}<div class="mut">${esc(d.color)}${(d.qty||1)>1?' · عدد القطع '+esc(d.qty):''}</div></div></div>`;
 function edit(id){
   cur=id?D.find(d=>d.uid===id):{uid:uid(),code:'',loc:(meta.loc=(meta.loc||0)+1),old:'',desc:'',type:'',color:'',rent:'',sale:'',notes:'',photo:''};
   photo=cur.photo||'';
@@ -380,7 +537,7 @@ async function exportFile(){
   meta.lastExport=new Date().toISOString();await persist();alert('الملف اتحفظ في الملفات / التنزيلات. ابعته على واتساب للكمبيوتر.');list();
 }
 let cq='',ct='';
-const cardH=d=>`<div class="cc"><div class="im">${d.photo?`<img src="${d.photo}">`:'بدون صورة'}</div><div class="tx"><b>${esc(lbl(d))}</b>${d.old?`<div>قديم: ${esc(d.old)}</div>`:''}<div>${esc(d.type||'-')} · ${esc(d.color||'-')}</div>${d.desc?`<div class="mut">${esc(d.desc)}</div>`:''}</div></div>`;
+const cardH=d=>`<div class="cc"><div class="im">${d.photo?`<img src="${d.photo}">`:'مفيش صورة'}</div><div class="tx"><b>${esc(lbl(d))}</b>${d.old?`<div>قديم: ${esc(d.old)}</div>`:''}<div>${esc(d.type||'-')} · ${esc(d.color||'-')}</div>${d.desc?`<div class="mut">${esc(d.desc)}</div>`:''}</div></div>`;
 const cList=()=>D.filter(d=>(!ct||d.type===ct)&&(!cq||(lbl(d)+' '+d.old+' '+d.desc+' '+d.color+' '+(d.type||'')).includes(cq)));
 function cat(){
   const L=cList();
@@ -410,7 +567,7 @@ async function catImg(){
       const ih=ch-170;x.fillStyle='#e6edf7';x.fillRect(cx,cy,cw,ih);
       const im=await loadImg(d.photo);
       if(im){const k=Math.max(cw/im.width,ih/im.height),sw=cw/k,sh=ih/k;x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,cx,cy,cw,ih)}
-      else{x.fillStyle='#a88';x.font='26px Tahoma,Arial,sans-serif';x.textAlign='center';x.fillText('بدون صورة',cx+cw/2,cy+ih/2)}
+      else{x.fillStyle='#a88';x.font='26px Tahoma,Arial,sans-serif';x.textAlign='center';x.fillText('مفيش صورة',cx+cw/2,cy+ih/2)}
       x.textAlign='right';x.fillStyle='#000';x.font='bold 40px Tahoma,Arial,sans-serif';x.fillText(lbl(d),cx+cw-16,cy+ih+46);
       x.font='28px Tahoma,Arial,sans-serif';x.fillStyle='#333';
       x.fillText((d.old?'قديم: '+d.old+' · ':'')+(d.type||'-'),cx+cw-16,cy+ih+88);
@@ -469,12 +626,16 @@ function oldRem(){const t=+($('#on_t').value||0),a=+($('#on_a').value||0);$('#on
 function oldPick(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const mx=1200,k=Math.min(1,mx/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);odPhoto=c.toDataURL('image/jpeg',0.75);$('#opv').innerHTML=`<img src="${odPhoto}" onclick="viewImg(this.src)">`};im.src=r.result};r.readAsDataURL(f)}
 async function oldSave(){
   const g=i=>($('#'+i)?$('#'+i).value.trim():'');
-  const name=g('on_n');if(!name)return alert('اكتب اسم العميلة');
+  const bad=[];const mark=()=>{document.querySelectorAll('.bad').forEach(e=>e.classList.remove('bad'));bad.forEach(i=>{const e=$('#'+i);if(e)e.classList.add('bad')});const f=$('#'+bad[0]);if(f)f.scrollIntoView({block:'center'})};
+  const name=g('on_n');if(!name)bad.push('on_n');
   const sel=$('#on_d').value;
-  if(!sel)return alert('اختار الفستان');
+  if(!sel)bad.push('on_d');
+  if(bad.length){mark();return alert('ناقص: '+bad.map(i=>i==='on_n'?'اسم العميلة':'اسم الفستان').join('، '))}
   const dressId=sel==='__new'?'':sel, oldDress=sel==='__new'?g('on_dd'):'';
   if(sel==='__new'&&!oldDress)return alert('اكتب كود الفستان القديم أو وصفه');
-  const bk={name,phone:g('on_p'),dressId,oldDress,out:g('on_o')||today(),ret:g('on_r')||'',total:+(g('on_t')||0),paid:+(g('on_a')||0),notes:g('on_note'),old:true};
+  const ph0=g('on_p'),phD=ph0.replace(/\D/g,'');
+  if(phD.length<7&&!confirm('⚠ رقم التليفون ناقص في الإيصال القديم ده.\nتحفظه برضو؟ (الإيصالات القديمة مسموح تحفظها من غير رقم)'))return;
+  const bk={name,phone:ph0,dressId,oldDress,out:g('on_o')||today(),ret:g('on_r')||'',total:+(g('on_t')||0),paid:+(g('on_a')||0),notes:g('on_note'),old:true};
   bk.photo=await thumbOf(odPhoto,420,0.5);
   const op={id:'ol-'+uid(),k:'old',at:new Date().toISOString(),who:meta.name||'',bk};
   meta.q=(meta.q||[]).concat([op]);meta.olds=(meta.olds||[]).concat([Object.assign({},bk,{at:op.at})]);
