@@ -961,7 +961,6 @@ const b=draft,girls=S.staff.filter(s=>s.role==='sales');
 const oldMode=!!(arg&&arg.old);
 return `<h2>${b.id?'تعديل الحجز '+b.id:(oldMode?'إيصال قديم':'حجز جديد')}</h2>
 <div class="card">
-<div class="f"><label>نوع العملية</label><select id="n_type" onchange="setType(this.value)"><option value="rent" ${b.type==='rent'?'selected':''}>إيجار</option><option value="sale" ${b.type==='sale'?'selected':''}>بيع</option></select></div>
 <div class="grid" style="margin-top:10px">
 <div class="f" style="grid-column:span 2"><label>الفستان</label>
 <div class="dqwrap"><input id="n_dq" placeholder="اكتب كود الفستان أو أول حروف الوصف (حرفين وكفاية)" value="${esc(dqCur)}" oninput="dqLive(this)" onkeydown="dqKey(event)" autocomplete="off" style="margin-bottom:4px"><div id="n_dqlist" class="dqlist"></div></div>
@@ -970,6 +969,7 @@ return `<h2>${b.id?'تعديل الحجز '+b.id:(oldMode?'إيصال قديم':
 ${b.id?`<div class="f"><label>الفستان اللي خرج فعلاً (لو خرج بدله)</label>
 <select id="n_outdress"><option value="">نفس الفستان المحجوز${b.dressId?' ('+esc(b.dressId)+')':''}</option>${S.dresses.filter(d=>d.id&&d.id!==b.dressId).map(d=>`<option value="${d.id}" ${b.outDress===d.id?'selected':''}>${d.id} - ${esc(d.color)}</option>`).join('')}</select>
 ${b.outDress&&b.outDress!==b.dressId?`<div class="mut" style="color:#B3261E">${esc(subTag(b))} — الحجز لسه مسجل بكود ${esc(b.dressId)}</div>`:''}</div>`:''}
+<div class="f" style="grid-column:1/-1"><label>نوع العملية</label><select id="n_type" onchange="setType(this.value)"><option value="rent" ${b.type==='rent'?'selected':''}>إيجار</option><option value="sale" ${b.type==='sale'?'selected':''}>بيع</option></select></div>
 <div class="f"><label>اسم العميلة</label><input id="n_name" value="${esc(b.name)}" oninput="chk()"></div>
 <div class="f"><label>التليفون <span style="color:#b3261e">*</span></label><input id="n_phone" value="${esc(b.phone)}"></div>
 <div class="f"><label>رقم تليفون تاني (اختياري)</label><input id="n_phone2" value="${esc(b.phone2||'')}"></div>
@@ -2186,7 +2186,7 @@ if(BK.st==='ask')return `<span style="color:#a60">المجلد: <b>${esc(BK.h.na
 if(BK.st==='err')return `<span style="color:#b00">خطأ: ${esc(BK.err)}</span> <button class="btn sm" onclick="bkPick()">اختيار مجلد تاني</button>`;
 return '<span class="mut">غير مفعّل</span>';
 }
-VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 58</span></h2>
+VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 59</span></h2>
 <div class="row" style="margin-bottom:10px"><button class="btn g" onclick="printGuide()">🖨 دليل التشغيل (صفحة واحدة للطباعة)</button></div>${pwCard()}
 <div class="card"><h3 style="margin-top:0">نسخة احتياطية</h3><p>البيانات محفوظة على هذا الجهاز وفي هذا المتصفح فقط. اعمل نسخة كل يوم أو كل أسبوع واحفظها على فلاشة أو جوجل درايف. آخر نسخة: <b>${S.lastBackup?dd(S.lastBackup):'لم تُعمل'}</b></p>
 <button class="btn g xl" onclick="doBackup()">💾 حفظ نسخة احتياطية</button>
@@ -2404,4 +2404,4 @@ boot();
 <button class="fab" title="الرئيسية" onclick="go('home')">⌂</button>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
- </html>
+</html>
