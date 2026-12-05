@@ -130,6 +130,7 @@ body.pvA .pmbtn:nth-child(5){background:linear-gradient(180deg,#9A7A55 0%,#7A5C3
 body.pvA .pmbtn:nth-child(6){background:linear-gradient(180deg,#2A6E7A 0%,#1B4E57 100%)}
 body.pvA .pmbtn:nth-child(7){background:linear-gradient(180deg,#14705F 0%,#0B4A42 100%)}
 body.pvA .pmbtn:nth-child(8){background:linear-gradient(180deg,#A8433A 0%,#85302A 100%)}
+body.pvA .pmbtn:nth-child(9){background:linear-gradient(180deg,#3A5A86 0%,#26395A 100%)}
 body.pvA .pmbtn:nth-child(2) .pmico{color:#8A6A10}
 /* (ب) مربعات كريمي بأطراف وأيقونات ملونة */
 body.pvB .pmbtn{background:#fff;color:#0B4A42;border:3px solid #0F5F55;box-shadow:0 3px 10px rgba(74,56,22,.10)}
@@ -142,6 +143,7 @@ body.pvB .pmbtn:nth-child(5){border-color:#8A6B4F}body.pvB .pmbtn:nth-child(5) .
 body.pvB .pmbtn:nth-child(6){border-color:#2A6E7A}body.pvB .pmbtn:nth-child(6) .pmico{color:#2A6E7A}
 body.pvB .pmbtn:nth-child(7){border-color:#0F5F55}body.pvB .pmbtn:nth-child(7) .pmico{color:#0F5F55}
 body.pvB .pmbtn:nth-child(8){border-color:#A8433A}body.pvB .pmbtn:nth-child(8) .pmico{color:#A8433A}
+body.pvB .pmbtn:nth-child(9){border-color:#3A5A86}body.pvB .pmbtn:nth-child(9) .pmico{color:#3A5A86}
 /* (ج) تركواز هادي بلونين وأيقونات دهبي */
 body.pvC .pmbtn:nth-child(odd){background:linear-gradient(180deg,#17685C 0%,#12564C 100%)}
 body.pvC .pmbtn:nth-child(even){background:linear-gradient(180deg,#12564C 0%,#0C4038 100%)}
@@ -192,6 +194,7 @@ const ICO2={
  search:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><rect x="7" y="8" width="24" height="30" rx="5" fill="currentColor" opacity=".16"/><rect x="7" y="8" width="24" height="30" rx="5" stroke="currentColor" stroke-width="2.4"/><path d="M12 16h14M12 22h14M12 28h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="30" r="7.5" fill="#FBF7F0" stroke="currentColor" stroke-width="2.8"/><path d="M37.5 35.5L42 40" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',
  clock:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><path d="M8 18l16-9 16 9v4H8z" fill="currentColor" opacity=".22"/><path d="M8 18l16-9 16 9" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="11" y="20" width="26" height="18" rx="4" fill="currentColor" opacity=".16"/><rect x="11" y="20" width="26" height="18" rx="4" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="29" r="6.5" fill="#FBF7F0" stroke="currentColor" stroke-width="2.6"/><path d="M24 25.5V29l2.6 1.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
  chart:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><rect x="7" y="26" width="8" height="14" rx="2.5" fill="currentColor" opacity=".35"/><rect x="20" y="17" width="8" height="23" rx="2.5" fill="currentColor" opacity=".6"/><rect x="33" y="9" width="8" height="31" rx="2.5" fill="currentColor"/><path d="M6 42h36" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ book:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><rect x="8" y="11" width="32" height="29" rx="6" fill="currentColor" opacity=".18"/><rect x="8" y="11" width="32" height="29" rx="6" stroke="currentColor" stroke-width="2.6"/><path d="M8 20h32M17 7v8M31 7v8" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><path d="M24 25v9M19.5 29.5h9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
  add:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><circle cx="24" cy="24" r="15" fill="currentColor" opacity=".18"/><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2.6"/><path d="M24 16.5v15M16.5 24h15" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>',
  store:'<svg viewBox="0 0 48 48" width="34" height="34" fill="none"><path d="M9 20h30v19a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" fill="currentColor" opacity=".16"/><path d="M9 20h30v19a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="2.4"/><path d="M6 20l3-10h30l3 10a5 5 0 0 1-9 1.5A5 5 0 0 1 24 22a5 5 0 0 1-9-.5A5 5 0 0 1 6 20z" fill="currentColor" opacity=".85"/><rect x="19" y="28" width="10" height="13" rx="2" fill="currentColor"/></svg>'
 };
@@ -226,6 +229,7 @@ function hub(){window._scr='hub';autoSync();
      <div class="pmbtn" onclick="store()"><div class="pmico">${ICO2.store}</div><span>المخزن</span><b class="pmch">‹</b></div>
      <div class="pmbtn" onclick="takwid()"><div class="pmico">${ICO2.tak}</div><span>تكويد</span><b class="pmch">‹</b></div>
      <div class="pmbtn" onclick="edit(null)"><div class="pmico">${ICO2.add}</div><span>إضافة فستان</span><b class="pmch">‹</b></div>
+<div class="pmbtn" onclick="nbk()"><div class="pmico">${ICO2.book}</div><span>حجز جديد</span><b class="pmch">‹</b></div>
    </div>
    <h3 style="margin:14px 2px 4px;font-size:18px">النهاردة</h3>
    ${rows||'<div class="mut" style="margin:8px 2px">'+(X?'مفيش حاجة النهاردة ✔':'لسه مفيش بيانات من المحل. دوس تحديث.')+'</div>'}
@@ -644,7 +648,7 @@ async function flushQ(){const y=meta.sync;if(!y||qBusy||!(meta.q||[]).length)ret
   try{while((meta.q||[]).length){const op=meta.q[0];let j;
     try{j=await post_({op})}catch(e){break}
     if(!j.ok&&(j.error==='revoked'||j.error==='token')&&meta.role&&meta.role!=='owner'){qBusy=false;return lock()}
-    if(!j.ok){if(j.error==='denied'||j.error==='bad'){meta.q.shift();await persist();continue}break}
+    if(!j.ok){if(j.error==='denied'||j.error==='bad'){if(op.k==='book'){qBusy=false;return}meta.q.shift();await persist();continue}break}
     meta.q.shift();
     if(op.k==='dress'&&j.code){const d=D.find(x=>x.uid===op.dress.uid);if(d&&!d.code){d.code=j.code}}
     if(op.k==='step'&&!(meta.q||[]).length&&j.steps&&meta.pc)meta.pc.steps=j.steps;
@@ -733,6 +737,59 @@ function inq(){window._scr='inq';autoSync();
   h+=`<div class="noprint" style="display:flex;gap:6px;margin-top:10px"><button class="btn g" onclick="inqPrint()">🖨 طباعة / PDF</button><button class="btn w" onclick="hub()">رجوع</button></div></div>`;
   $('#v').innerHTML=h;
 }
+const nbNum=v=>Math.max(0,Number(String(v).replace(/[^\d.]/g,''))||0);
+const nbDiff=(a,b)=>{if(!a||!b)return 0;const t=x=>new Date(x+'T00:00:00').getTime();return Math.max(0,Math.round((t(b)-t(a))/864e5))};
+const nbAdd=(a,n)=>{const d=new Date(a+'T00:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+let nbT='rent',nbD={};
+function nbk(keep){window._scr='nbk';autoSync();
+  const pc=meta.pc;
+  if(!pc||!pc.dresses||!pc.dresses.length){$('#v').innerHTML=`<div class="wrap"><h3>+ حجز جديد</h3><div class="mut">محتاج تحديث البيانات من الكمبيوتر الأول. دوس تحديث في الرئيسية وبعدين ارجع.</div><button class="btn w" onclick="hub()">رجوع</button></div>`;return}
+  if(!keep||!nbD.out)nbD={dressId:nbD.dressId||'',name:nbD.name||'',phone:nbD.phone||'',out:today(),ret:nbAdd(today(),1),price:nbD.price||'',paid:nbD.paid||'',pm:nbD.pm||'انستا'};
+  const L=pc.dresses.filter(d=>d.st==='in').sort((a,b)=>String(a.id)<String(b.id)?-1:1);
+  const opt=d=>`<option value="${d.id}" ${nbD.dressId===d.id?'selected':''}>${esc(d.id)} — ${esc([d.desc,d.color].filter(Boolean).join(' '))}</option>`;
+  $('#v').innerHTML=`<div class="wrap"><h3>+ حجز جديد</h3>
+  <label>الفستان</label>
+  <select id="nb_dress" style="font-size:19px;padding:14px" onchange="nbD.dressId=this.value"><option value="">-- اختر الفستان --</option>${L.map(opt).join('')}</select>
+  <label style="margin-top:14px">نوع العملية</label>
+  <div class="two"><button class="btn ${nbT==='rent'?'g':'w'}" style="font-size:21px;padding:18px" onclick="nbSetT('rent')">إيجار</button><button class="btn ${nbT==='sale'?'y':'w'}" style="font-size:21px;padding:18px" onclick="nbSetT('sale')">بيع</button></div>
+  <label style="margin-top:14px">اسم العميلة</label><input id="nb_name" value="${esc(nbD.name)}" style="font-size:19px;padding:14px" placeholder="مثال: سارة أحمد">
+  <label>التليفون</label><input id="nb_phone" type="tel" inputmode="tel" value="${esc(nbD.phone)}" style="font-size:19px;padding:14px" placeholder="01...">
+  <div class="two"><div><label>تاريخ الخروج</label><input id="nb_out" type="date" value="${nbD.out}" style="font-size:17px;padding:12px" onchange="nbD.out=this.value;nbDays()"></div><div><label>تاريخ العودة</label><input id="nb_ret" type="date" value="${nbD.ret}" style="font-size:17px;padding:12px" ${nbT==='sale'?'disabled':''} onchange="nbD.ret=this.value;nbDays()"></div></div>
+  <label>عدد الأيام</label><input id="nb_days" type="number" inputmode="numeric" min="0" value="${nbT==='sale'?'':nbDiff(nbD.out,nbD.ret)}" style="font-size:19px;padding:14px" oninput="nbD.days=this.value">
+  <label>${nbT==='sale'?'سعر البيع':'سعر الإيجار'}</label><input id="nb_price" type="number" inputmode="numeric" value="${esc(nbD.price)}" style="font-size:19px;padding:14px" placeholder="0">
+  <label>المدفوع</label><input id="nb_paid" type="number" inputmode="numeric" value="${esc(nbD.paid)}" style="font-size:19px;padding:14px" placeholder="0">
+  <label>طريقة الدفع</label><select id="nb_pm" style="font-size:19px;padding:14px">${['كاش','انستا','محفظة'].map(m=>`<option ${nbD.pm===m?'selected':''}>${m}</option>`).join('')}</select>
+  <button class="btn y" style="font-size:22px;padding:20px;margin-top:18px" onclick="nbSave()">✔ حفظ الحجز</button>
+  <button class="btn w" onclick="bk()">رجوع</button></div>`;
+  window.scrollTo(0,0);
+}
+function nbSetT(t){nbT=t;const g=k=>{const e=$('#'+k);return e?e.value:''};nbD.name=g('nb_name')||nbD.name;nbD.phone=g('nb_phone')||nbD.phone;nbD.price=g('nb_price')||nbD.price;nbD.paid=g('nb_paid')||nbD.paid;nbD.dressId=g('nb_dress')||nbD.dressId;nbk(true)}
+function nbDays(){const o=$('#nb_out').value,r=$('#nb_ret').value;if(o&&r)$('#nb_days').value=nbDiff(o,r)}
+async function nbSave(){
+  const b={dressId:$('#nb_dress').value,name:$('#nb_name').value.trim(),phone:$('#nb_phone').value.trim(),type:nbT,out:$('#nb_out').value||today(),ret:nbT==='sale'?'':($('#nb_ret').value||''),price:nbNum($('#nb_price').value),paid:nbNum($('#nb_paid').value),pm:$('#nb_pm').value,days:$('#nb_days').value||''};
+  if(!b.dressId)return msgBox('اختار الفستان الأول');
+  if(!b.name)return msgBox('اكتب اسم العميلة');
+  if(nbT!=='sale'&&!b.ret)return msgBox('اكتب تاريخ العودة');
+  if(waNum(b.phone).length<11&&!await askConfirm('رقم التليفون ناقص. تحفظ الحجز برضه؟','احفظ','رجوع'))return;
+  const op={id:'bk-'+uid(),k:'book',who:meta.name||'',at:new Date().toISOString(),b};
+  meta.q=(meta.q||[]).concat([op]);await persist();
+  if(meta.sync){try{await flushQ()}catch(e){}}
+  nbDone(b,op.id);
+}
+function nbDone(b,opid){
+  const still=(meta.q||[]).some(o=>o.id===opid);
+  const d=((meta.pc&&meta.pc.dresses)||[]).find(x=>x.id===b.dressId)||{};
+  $('#v').innerHTML=`<div class="wrap"><h3>✔ اتحفظ الحجز</h3>
+   <div class="dc" style="display:block"><b style="font-size:21px">${esc(b.dressId)} ${esc([d.desc,d.color].filter(Boolean).join(' '))}</b>
+   <div style="margin-top:6px;font-size:18px">${esc(b.name)}${b.phone?' · '+esc(b.phone):''}</div>
+   <div>${b.type==='sale'?'بيع':'إيجار'} · خروج ${fd(b.out)}${b.ret?' · رجوع '+fd(b.ret):''}${b.days?' · '+esc(b.days)+' يوم':''}</div>
+   <div>${b.price?'السعر: '+b.price:''}${b.paid?' · مدفوع: '+b.paid:''}</div></div>
+   ${still?'<div class="warn" style="text-align:right;margin-top:10px">الحجز محفوظ على الموبايل ومستني المزامنة. لو ما اتبعتش، محتاج يتعمل تحديث سكربت الشيت من الكمبيوتر (الإعدادات ← مزامنة ← نسخ كود السكربت).</div>':'<div class="msg" style="text-align:right;margin-top:10px">هيظهر على الكمبيوتر أول ما يتزامن.</div>'}
+   <button class="btn y" style="font-size:21px;padding:18px;margin-top:14px" onclick="nbk()">+ حجز تاني</button>
+   <button class="btn g" onclick="bk()">دفتر الخروج</button>
+   <button class="btn w" onclick="hub()">الرئيسية</button></div>`;
+  window.scrollTo(0,0);
+}
 function bk(){window._scr='bk';
   autoSync();
   const pc=meta.pc;
@@ -751,9 +808,11 @@ function bk(){window._scr='bk';
   const at=pc.at?new Date(pc.at):null,age=at?Math.floor((Date.now()-at)/864e5):0;
   const bt=(k,l,n,c,tc)=>`<button class="btn" style="background:${c};color:${tc||'#fff'};padding:12px 2px;flex:1;${!bkQ&&bkF===k?'outline:3px solid #333':''}" onclick="bkF='${k}';bkQ='';bk()">${l}<br>${n}</button>`;
   $('#v').innerHTML=`<div class="wrap"><input id="bq" placeholder="بحث بكود الفستان" value="${esc(bkQ)}" oninput="bkQ=this.value;bk2()">
+<button class="btn y" style="font-size:21px;padding:18px;margin:6px 0" onclick="nbk()">+ حجز جديد</button>
   <div style="display:flex;gap:6px;margin:8px 0">${bt('in','جوه المحل',inn.length,'#2d7d4f')}${bt('out','بره عند العميلة',out.length,'#c0392b')}${bt('booked','محجوز جاي',bkd.length,'#d4a24c','#000')}</div>
   <div class="mut">${esc(bkMsg)}</div><div class="mut">آخر نسخة من الكمبيوتر: ${at?at.toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}):''}${age>=1?' <b style="color:#c0392b">(من '+age+' يوم، اطلب ملف جديد)</b>':''}</div>
-  <div id="L">${rows.join('')||'<div class="mut" style="margin:20px 0">مفيش نتائج</div>'}</div>
+  ${(()=>{const P=(meta.q||[]).filter(o=>o.k==='book').map(o=>o.b);return P.length?'<h3 style="margin:14px 2px 6px;font-size:18px">حجوزات مستنية المزامنة</h3>'+P.map(x=>`<div class="dc"><div class="ph">⏳</div><div><b>${esc(x.dressId)}</b> <span style="background:#d4a24c;color:#000;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:bold">مستني</span><div>${esc(x.name)}${x.phone?' · '+esc(x.phone):''}</div><div class="mut">${x.type==='sale'?'بيع':'إيجار'} · خروج ${fd(x.out)}${x.ret?' · رجوع '+fd(x.ret):''}</div></div></div>`).join(''):''})()}
+<div id="L">${rows.join('')||'<div class="mut" style="margin:20px 0">مفيش نتائج</div>'}</div>
   <div class="mut" style="background:#fff3cd;padding:8px;border-radius:8px">البيانات للقراءة فقط، من آخر ملف اتبعت من الكمبيوتر.</div>
   <input type="file" id="pcf" accept=".txt,.json,text/plain,application/json" hidden onchange="bkLoad(this)">${bkLinkBox()}<button class="btn w" onclick="$('#pcf').click()">📥 تحديث من ملف واتساب</button>${meta.sync?'<button class="btn w" onclick="bkUnlink()">فصل الربط</button>':''}<button class="btn w" onclick="list()">رجوع</button></div>`;
 }
@@ -1081,4 +1140,4 @@ boot();
 </script>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-                                           </html>
+                          </html>
