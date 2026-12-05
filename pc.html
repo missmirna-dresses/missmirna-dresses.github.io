@@ -344,7 +344,7 @@ return map;
 }
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 function nextBookingId(){S.cnt.b++;return 'B-'+pad(S.cnt.b,4)}
-const NAV=[['home','الرئيسية'],['new','+ حجز جديد'],['search','🔍 بحث'],['bookings','دفتر الخروج'],['dresses','الفساتين'],['today','خروج وعودة'],['inq','🔎 الاستعلامات'],['ledger','اليومية'],['alerts','التنبيهات'],['factory','أمر المصنع'],['store','تجهيز المخزن'],['cycle','🔄 دورة الفساتين'],['reqs','✏ طلبات التعديل'],['users','👥 المستخدمين والأكواد'],['mobsend','📲 إرسال للموبايل'],['expenses','المصروفات'],['salaries','المرتبات والسلف'],['faccounts','حسابات المصانع'],['reports','التقارير'],['girls','👩‍💼 أداء البنات'],['settings','الإعدادات والنسخ الاحتياطي']];
+const NAV=[['home','الرئيسية'],['new','+ حجز جديد'],['search','🔍 بحث'],['bookings','دفتر الخروج'],['dresses','الفساتين'],['today','خروج وعودة'],['tbook','📋 استلامات اليوم'],['inq','🔎 الاستعلامات'],['ledger','اليومية'],['alerts','التنبيهات'],['factory','أمر المصنع'],['store','تجهيز المخزن'],['cycle','🔄 دورة الفساتين'],['reqs','✏ طلبات التعديل'],['users','👥 المستخدمين والأكواد'],['mobsend','📲 إرسال للموبايل'],['expenses','المصروفات'],['salaries','المرتبات والسلف'],['faccounts','حسابات المصانع'],['reports','التقارير'],['girls','👩‍💼 أداء البنات'],['settings','الإعدادات والنسخ الاحتياطي']];
 const NAVG=[
 ['التشغيل اليومي',[['home','الرئيسية'],['new','+ حجز جديد'],['bookings','دفتر الخروج'],['today','خروج وعودة'],['inq','🔎 الاستعلامات'],['alerts','التنبيهات'],['dresses','الفساتين'],['search','🔍 بحث'],['oldrec','🧾 إيصال قديم']]],
 ['المخزن والمصنع',[['factory','أمر المصنع'],['store','تجهيز المخزن'],['cycle','🔄 دورة الفساتين'],['reqs','✏ طلبات التعديل']]],
@@ -366,7 +366,7 @@ function go(r,a,noPush){route=r;arg=a===undefined?null:a;
 try{if(!noPush)history.pushState({r:r,a:arg===null?null:JSON.parse(JSON.stringify(arg))},'','#'+r)}catch(e){location.hash=r}
 render();window.scrollTo(0,0);const m=document.getElementById('main');if(m)m.scrollTop=0}
 window.addEventListener('popstate',e=>{const st=e.state||{};route=st.r||(location.hash||'#home').slice(1)||'home';arg=st.a===undefined?null:st.a;render();window.scrollTo(0,0)});
-function topBar(){const T={home:'الرئيسية',new:'حجز جديد',bookings:'دفتر الخروج',dresses:'الفساتين',today:'خروج وعودة',inq:'الاستعلامات',ledger:'اليومية',alerts:'التنبيهات',factory:'أمر المصنع',store:'تجهيز المخزن',cycle:'دورة الفساتين',reqs:'طلبات التعديل',users:'المستخدمين والأكواد',mobsend:'إرسال للموبايل',expenses:'المصروفات',salaries:'المرتبات والسلف',faccounts:'حسابات المصانع',rent:'إيجار المحل',reports:'التقارير',girls:'أداء البنات',repdress:'تقارير الفساتين',profit:'الأرباح',settings:'الإعدادات والنسخ الاحتياطي',receipt:'الإيصال',search:'بحث',oldrec:'إيصال قديم'};
+function topBar(){const T={home:'الرئيسية',new:'حجز جديد',bookings:'دفتر الخروج',dresses:'الفساتين',today:'خروج وعودة',tbook:'استلامات اليوم',inq:'الاستعلامات',ledger:'اليومية',alerts:'التنبيهات',factory:'أمر المصنع',store:'تجهيز المخزن',cycle:'دورة الفساتين',reqs:'طلبات التعديل',users:'المستخدمين والأكواد',mobsend:'إرسال للموبايل',expenses:'المصروفات',salaries:'المرتبات والسلف',faccounts:'حسابات المصانع',rent:'إيجار المحل',reports:'التقارير',girls:'أداء البنات',repdress:'تقارير الفساتين',profit:'الأرباح',settings:'الإعدادات والنسخ الاحتياطي',receipt:'الإيصال',search:'بحث',oldrec:'إيصال قديم'};
 return `<div class="top"><div><b>${T[route]||''}</b><div class="sub">${esc(S.settings.shop)} · ${dd(today())} · ${dayName(today())}</div></div><div style="display:flex;gap:8px"><button class="back prim" onclick="go('home')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-left:6px"><path d="M3.5 11L12 4l8.5 7"/><path d="M6.5 9.8V20h11V9.8"/></svg>الرئيسية</button><button class="back" onclick="history.back()">رجوع<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M15 5l-7 7 7 7"/></svg></button></div></div>`}
 const LOCKMIN=30;
 const LOCKROUTES={ledger:'اليومية',faccounts:'حسابات المصانع',profit:'الأرباح'};
@@ -845,6 +845,7 @@ return (isEmptyData()?restorePrompt()+demoBanner():'')+`<h2>أهلاً 👋</h2>
 <div class="home">
 <button class="btn y xl" onclick="go('new')">+ حجز جديد</button>
 <button class="btn xl" onclick="go('today')">خروج وعودة اليوم</button>
+<button class="btn xl" onclick="go('tbook')">📋 استلامات اليوم</button>
 <button class="btn y xl" onclick="go('deliveries')">📦 التسليمات (${S.bookings.filter(b=>!b.handed&&b.out===t).length})</button>
 <button class="btn xl" onclick="go('dresses')">الفساتين</button>
 <button class="btn xl" onclick="go('search')">🔍 بحث سريع</button>
@@ -1084,14 +1085,14 @@ if(!v){el.value='';return}
 if(![...el.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=v;el.insertBefore(o,el.lastElementChild)}
 el.value=v;
 }
-function adjSet(k,v){draft=draft||{};draft.addons=draft.addons||[];draft.addons[0]=draft.addons[0]||{n:'',a:''};draft.addons[0][k]=v;sums()}
+
 function adjSync(){if(!draft||!draft.addons)return;draft.addons.forEach(x=>{const k=(x.t==='out'?'زيادة':'تضييق');const p=[k,(x.p||'').trim(),(String(x.v||'').trim()?String(x.v).trim()+' سم':'')].filter(Boolean).join(' ');x.n=p})}
 function adjRow(i,k,v){draft.addons=draft.addons||[];draft.addons[i]=draft.addons[i]||{n:'',a:'',t:'in'};draft.addons[i][k]=v;adjSync();sums()}
 function adjAdd(){readDraft();draft.addons=draft.addons||[];draft.addons.push({t:'in',p:'',v:'',n:'',a:''});render()}
 function adjDel(i){readDraft();if(draft.addons)draft.addons.splice(i,1);render()}
-function adAdd(){readDraft();draft.addons=draft.addons||[];draft.addons.push({n:'',a:''});render()}
-function adDel(i){readDraft();if(draft.addons)draft.addons.splice(i,1);render()}
-function adSet(i,k,v){if(!draft.addons)draft.addons=[];draft.addons[i]=draft.addons[i]||{n:'',a:''};draft.addons[i][k]=v;sums()}
+
+
+
 function sums(){
 if(!$('#n_sum'))return;
 const price=num($('#n_price').value),bp=$('#n_body').checked?num($('#n_bprice').value):0;
@@ -1389,7 +1390,6 @@ function askPay(msg,def,cb){let o=document.getElementById('pmBox');if(o)o.remove
 o.innerHTML=`<div class="card" style="min-width:320px;max-width:440px"><p style="white-space:pre-line;margin-top:0">${esc(msg)}</p><div class="f"><label>المبلغ</label><input id="pm_a" type="number" value="${esc(def)}"></div><div class="f"><label>طريقة الدفع</label><select id="pm_m">${PMS.map(m=>`<option>${m}</option>`).join('')}</select></div><div class="row"><button class="btn g" id="pm_ok">تأكيد</button><button class="btn w" id="pm_no">إلغاء</button></div></div>`;
 document.body.appendChild(o);$('#pm_a').focus();$('#pm_no').onclick=()=>o.remove();$('#pm_ok').onclick=()=>{const a=num($('#pm_a').value),m=$('#pm_m').value;o.remove();cb(a,m)}}
 function payPrompt(id){const b=S.bookings.find(x=>x.id===id);askPay(`دفعة جديدة للحجز ${id}\nالباقي ${fmt(remOf(b))}`,Math.max(0,remOf(b)),(a,m)=>{if(a<=0)return;b.payments.push({d:today(),a,n:'دفعة',m});save();render()})}
-async function payPromptOld(id){const b=S.bookings.find(x=>x.id===id);const v=await askInput(`دفعة جديدة للحجز ${id} (الباقي ${fmt(remOf(b))}):`,remOf(b),'number');if(v===null)return;const a=num(v);if(a<=0)return;b.payments.push({d:today(),a,n:'دفعة'});save();render()}
 async function markRet(id){const b=S.bookings.find(x=>x.id===id);if(remOf(b)>0&&!await askConfirm('لسه عليها باقي '+fmt(remOf(b))+'. تسجل الرجوع؟','سجل الرجوع','إلغاء'))return;b.returned=true;save();render()}
 function askOutDress(b,cb){
 const opts=S.dresses.filter(d=>d.id).map(d=>`<option value="${d.id}" ${effDress(b)===d.id?'selected':''}>${d.id} - ${esc(d.color)}</option>`).join('');
@@ -1479,7 +1479,7 @@ function catCard(d){return `<div class="cd"><div class="im">${PH[d.id]?`<img src
 function dressQ(q){return S.dresses.filter(d=>codeHit(d.id,q))}
 function printCatalog(){const q=(arg&&arg.q)||'';const L=dressQ(q);if(!L.length)return msgBox('مفيش فساتين');printHTML(`<h2 class="phdr">${esc(S.settings.shop)} - كتالوج الفساتين${q?' ('+esc(q)+')':''} - ${dd(today())}</h2><div class="cat">${L.map(catCard).join('')}</div>`)}
 function printOneDress(id,np){const d=dressById(id);if(!d)return;return printHTML(`<h2 class="phdr">${esc(S.settings.shop)}</h2><div class="cat one">${catCard(d)}</div>`,np)}
-function printReceipt2(id){printReceiptN(id,3)}
+
 let afterPrintGo=null;
 function printReceiptN(id,n){const b=S.bookings.find(x=>x.id===id);if(!b)return;n=Math.max(1,Math.min(10,n||S.settings.copies||1));
 const LBL=['نسخة العميلة','نسخة المحل','نسخة الإمضاء','نسخة 4','نسخة 5','نسخة 6','نسخة 7','نسخة 8','نسخة 9','نسخة 10'];
@@ -1652,6 +1652,12 @@ rows+=sec((i===0?'النهارده':i===1?'بكرة':'بعد بكرة')+' — '+
 h+=`<div style="overflow:auto"><table>${head}${rows||'<tr><td colspan="10">لا يوجد</td></tr>'}</table></div>`;
 return h+waBar('daily');
 };
+VIEWS.tbook=()=>{const t=today();
+const L=S.bookings.filter(b=>b.out===t||(b.type==='rent'&&!b.returned&&rEnd(b)===t)).sort((a,b)=>a.name<b.name?-1:1);
+const stt=b=>b.old?'قديم':(b.returned?'رجع':(b.handed?(rEnd(b)<t?'متأخر':'عند العميلة'):'لم يتسلم'));
+const rw=b=>`<tr><td><b>${effDress(b)||'-'}</b>${subTag(b)?'<div class="mut">'+esc(subTag(b))+'</div>':''}</td><td>${esc((dressById(b.dressId)||{}).desc||'')}</td><td>${esc(b.name)}</td><td dir="ltr">${esc(b.phone||'')}</td><td>${b.out===t?'خروج':'رجوع'}</td><td>${stt(b)}</td><td>${dd(b.out)}</td><td>${b.type==='rent'?dd(rEnd(b)):'-'}</td><td style="white-space:nowrap"><button class="btn sm w" onclick="draft=null;go('new',{edit:'${b.id}',fresh:true})">✏ تعديل</button><button class="btn sm g" onclick="printReceiptN('${b.id}',1)">🖨 طباعة الإيصال</button></td></tr>`;
+return `<h2>📋 استلامات اليوم — ${dayName(t)} ${dd(t)}</h2><div class="mut" style="margin-bottom:8px">حجوزات النهاردة: اللي تاريخ خروجها أو رجوعها النهاردة. «تعديل» تفتح الحجز في نفس فورم الحجز، و«طباعة الإيصال» تطبع إيصال العميلة بمبالغه.</div>
+<div style="overflow:auto"><table><thead><tr><th>الكود</th><th>الفستان</th><th>العميلة</th><th>التليفون</th><th>الحركة</th><th>الحالة</th><th>الخروج</th><th>الرجوع</th><th></th></tr></thead><tbody>${L.map(rw).join('')||'<tr><td colspan="9">مفيش حجوزات النهاردة</td></tr>'}</tbody></table></div>`};
 function card(b){const rem=remOf(b);return `<div class="card" style="padding:10px;margin:6px 0"><div class="row" style="align-items:center">${PH[b.dressId]?`<img src="${PH[b.dressId]}" style="width:70px;height:90px;object-fit:cover;border-radius:8px">`:''}<div style="flex:1"><b>${b.dressId}</b> ${esc((dressById(b.dressId)||{}).desc||'')} · ${typeName(b.type)}<br>${esc(b.name)} ${esc(b.phone)}<br><span style="color:${rem>0?'#b3261e':'#2e7d4f'}">الباقي: ${fmt(rem)}</span>${b.body&&b.body.on&&!b.body.arrived?' · <b style="color:#b3261e">البدي لسه</b>':''}</div></div>${!b.handed&&!b.returned&&b.out<=today()?`<button class="btn sm g" onclick="handover('${b.id}')">تسليم</button>`:''}${b.type==='rent'&&!b.returned&&b.handed&&rEnd(b)<=today()?`<button class="btn sm g" onclick="markRet('${b.id}')">تم الرجوع</button>`:''}<button class="btn sm" onclick="go('receipt',{id:'${b.id}'})">إيصال</button></div>`}
 function printDaily(np){const t=today();let h=`<h2 style="text-align:center">${esc(S.settings.shop)} - خروج وعودة</h2>`;
 for(let i=0;i<3;i++){const d=addDays(t,i);const o=S.bookings.filter(b=>b.out===d),r=S.bookings.filter(b=>b.type==='rent'&&!b.returned&&rEnd(b)===d);
@@ -2407,4 +2413,4 @@ boot();
 <button class="fab" title="الرئيسية" onclick="go('home')">⌂</button>
 <div id="mb"><div class="bx"><div class="ic"></div><div class="tx"></div><div class="bt"></div></div></div><div id="toast"></div>
 </body>
-</html>
+                                                                                                                                                 </html>
