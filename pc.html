@@ -962,20 +962,21 @@ const oldMode=!!(arg&&arg.old);
 return `<h2>${b.id?'تعديل الحجز '+b.id:(oldMode?'إيصال قديم':'حجز جديد')}</h2>
 <div class="card">
 <div class="grid" style="margin-top:10px">
-<div class="f" style="grid-column:span 2"><label>الفستان</label>
+<div style="grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:start"><div class="f"><label>الفستان</label>
 <div class="dqwrap"><input id="n_dq" placeholder="اكتب كود الفستان أو أول حروف الوصف (حرفين وكفاية)" value="${esc(dqCur)}" oninput="dqLive(this)" onkeydown="dqKey(event)" autocomplete="off" style="margin-bottom:4px"><div id="n_dqlist" class="dqlist"></div></div>
 <select id="n_dress" onchange="dressPicked()" style="display:none"><option value="">اختر الفستان...</option>${S.dresses.map(d=>`<option value="${d.id||('nc:'+d.uid)}" ${(b.dressId&&d.id===b.dressId)?'selected':''} ${d.id?'':'disabled'}>${d.id?d.id+' - '+esc(d.color)+' ('+dressStatus(d.id)[0]+')':'بدون كود — كوّده الأول'}</option>`).join('')}</select>
 <div id="n_dprev" style="margin-top:6px">${b.dressId?(PH[b.dressId]?`<img src="${PH[b.dressId]}" style="height:130px;border-radius:10px;object-fit:cover">`:'<span class="mut">مفيش صورة</span>'):''}</div></div>
+<div class="f"><label>نوع العملية</label><select id="n_type" onchange="setType(this.value)"><option value="rent" ${b.type==='rent'?'selected':''}>إيجار</option><option value="sale" ${b.type==='sale'?'selected':''}>بيع</option></select></div>
+</div>
 ${b.id?`<div class="f"><label>الفستان اللي خرج فعلاً (لو خرج بدله)</label>
 <select id="n_outdress"><option value="">نفس الفستان المحجوز${b.dressId?' ('+esc(b.dressId)+')':''}</option>${S.dresses.filter(d=>d.id&&d.id!==b.dressId).map(d=>`<option value="${d.id}" ${b.outDress===d.id?'selected':''}>${d.id} - ${esc(d.color)}</option>`).join('')}</select>
 ${b.outDress&&b.outDress!==b.dressId?`<div class="mut" style="color:#B3261E">${esc(subTag(b))} — الحجز لسه مسجل بكود ${esc(b.dressId)}</div>`:''}</div>`:''}
-<div class="f" style="grid-column:1/-1"><label>نوع العملية</label><select id="n_type" onchange="setType(this.value)"><option value="rent" ${b.type==='rent'?'selected':''}>إيجار</option><option value="sale" ${b.type==='sale'?'selected':''}>بيع</option></select></div>
-<div class="f"><label>اسم العميلة</label><input id="n_name" value="${esc(b.name)}" oninput="chk()"></div>
+<div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px"><div class="f"><label>اسم العميلة</label><input id="n_name" value="${esc(b.name)}" oninput="chk()"></div>
 <div class="f"><label>التليفون <span style="color:#b3261e">*</span></label><input id="n_phone" value="${esc(b.phone)}"></div>
-<div class="f"><label>رقم تليفون تاني (اختياري)</label><input id="n_phone2" value="${esc(b.phone2||'')}"></div>
-<div class="f"><label>${b.type==='sale'?'تاريخ التسليم':'تاريخ الخروج'}</label><input id="n_out" class="dt" inputmode="numeric" placeholder="31/12/2026" value="${ddv(b.out)}" oninput="dtAuto(this)" onblur="dtFix(this)" onchange="datesChanged('out')"></div>
+<div class="f"><label>رقم تليفون تاني (اختياري)</label><input id="n_phone2" value="${esc(b.phone2||'')}"></div></div>
+<div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px"><div class="f"><label>${b.type==='sale'?'تاريخ التسليم':'تاريخ الخروج'}</label><input id="n_out" class="dt" inputmode="numeric" placeholder="31/12/2026" value="${ddv(b.out)}" oninput="dtAuto(this)" onblur="dtFix(this)" onchange="datesChanged('out')"></div>
 <div class="f" ${b.type==='sale'?'hidden':''}><label>تاريخ العودة</label><input id="n_ret" class="dt" inputmode="numeric" placeholder="31/12/2026" value="${ddv(b.ret)}" oninput="dtAuto(this)" onblur="dtFix(this)" onchange="datesChanged('ret')"></div>
-<div class="f" ${b.type==='sale'?'hidden':''}><label>عدد الأيام</label><input id="n_days" type="number" min="0" value="${b.ret?diffDays(b.out,b.ret):''}" oninput="datesChanged('days')"></div>
+<div class="f" ${b.type==='sale'?'hidden':''}><label>عدد الأيام</label><input id="n_days" type="number" min="0" value="${b.ret?diffDays(b.out,b.ret):''}" oninput="datesChanged('days')"></div></div>
 <div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
 <div class="f"><label>${b.type==='sale'?'سعر البيع':'سعر الإيجار'}</label><input id="n_price" type="number" value="${esc(b.price)}" oninput="sums()"></div>
 <div class="f"><label>${b.id?'المدفوع حتى الآن':'المدفوع'}</label><input id="n_paid" type="number" value="${b.id?paidOf(b):esc(b.paidNow)}" ${b.id?'disabled':''} oninput="sums()">${b.id?'<div class="mut">للتعديل استخدم "دفعة" من دفتر الخروج</div>':''}</div>
@@ -2186,7 +2187,7 @@ if(BK.st==='ask')return `<span style="color:#a60">المجلد: <b>${esc(BK.h.na
 if(BK.st==='err')return `<span style="color:#b00">خطأ: ${esc(BK.err)}</span> <button class="btn sm" onclick="bkPick()">اختيار مجلد تاني</button>`;
 return '<span class="mut">غير مفعّل</span>';
 }
-VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 59</span></h2>
+VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 60</span></h2>
 <div class="row" style="margin-bottom:10px"><button class="btn g" onclick="printGuide()">🖨 دليل التشغيل (صفحة واحدة للطباعة)</button></div>${pwCard()}
 <div class="card"><h3 style="margin-top:0">نسخة احتياطية</h3><p>البيانات محفوظة على هذا الجهاز وفي هذا المتصفح فقط. اعمل نسخة كل يوم أو كل أسبوع واحفظها على فلاشة أو جوجل درايف. آخر نسخة: <b>${S.lastBackup?dd(S.lastBackup):'لم تُعمل'}</b></p>
 <button class="btn g xl" onclick="doBackup()">💾 حفظ نسخة احتياطية</button>
