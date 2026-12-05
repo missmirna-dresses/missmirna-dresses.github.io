@@ -653,7 +653,7 @@ while(ds[c])c++;
 var cs=sh_('codes');cs.getRange(cs.getLastRow()+1,1,1,2).setValues([[uid||'',String(c)]]);
 return String(c);
 }
-var PERM_={owner:{step:1,note:1,dress:1,fdone:1,old:1},store:{step:['prep','stored','fsent','fback'],dress:1},factory:{step:['fdone']},girl:{note:1},supervisor:{}};
+var PERM_={owner:{step:1,note:1,dress:1,fdone:1,old:1,book:1},store:{step:['prep','stored','fsent','fback'],dress:1,book:1},factory:{step:['fdone']},girl:{note:1},supervisor:{}};
 function allowed_(role,op){
 var p=PERM_[role];if(!p)return false;var a=p[op.k];if(!a)return false;
 if(op.k==='step'&&a!==1)return a.indexOf(op.step)>=0;
@@ -790,6 +790,8 @@ S.cycle=S.cycle||{};S.reqs=S.reqs||[];
 if(op.k==='step'){const c=S.cycle[op.bk]=S.cycle[op.bk]||{};if(op.on)c[op.step]={at:op.at,who:op.who};else delete c[op.step];return 1}
 if(op.k==='note'){if(!S.reqs.some(r=>r.id===op.id))S.reqs.push({id:op.id,who:op.who,text:op.text||'',bk:op.bk||'',at:op.at||'',st:'new'});return 1}
 if(op.k==='dress'&&op.dress){const d=await importMobileDress(Object.assign({},op.dress,{mod:''}),op.who||'',{same:0,upd:0,add:0,ren:[],num:[],photos:0});if(d&&op.dress.photo&&!PH[d.id]){PH[d.id]=op.dress.photo;await idbPut('photo:'+d.id,op.dress.photo)}return 1}
+if(op.k==='book'&&op.b){const b=op.b;if(S.bookings.some(x=>x.pid===op.id))return 0;const id=nextBookingId();
+S.bookings.push({id,pid:op.id,dressId:b.dressId||'',name:b.name||'',phone:b.phone||'',type:b.type==='sale'?'sale':'rent',out:b.out||today(),ret:b.type==='sale'?'':(b.ret||addDays(b.out||today(),1)),price:Math.max(0,num(b.price)),deposit:0,pm:b.pm||'',payments:num(b.paid)?[{d:today(),a:Math.max(0,num(b.paid)),n:'مدفوع أول'}]:[],notes:b.notes||'',created:today(),handed:false,returned:false,fromPhone:op.who||''});return 1}
 if(op.k==='old'&&op.bk){const b=op.bk;const id=nextBookingId();const pay=Math.max(0,num(b.paid));
 S.bookings.push({id,dressId:b.dressId||'',name:b.name||'',phone:b.phone||'',type:b.ret?'rent':'sale',out:b.out||today(),ret:b.ret||'',price:Math.max(0,num(b.total)),deposit:0,
 payments:pay?[{d:b.out||today(),a:pay,n:'مدفوع قديم'}]:[],handed:true,returned:true,created:b.out||today(),old:true,
@@ -2187,7 +2189,7 @@ if(BK.st==='ask')return `<span style="color:#a60">المجلد: <b>${esc(BK.h.na
 if(BK.st==='err')return `<span style="color:#b00">خطأ: ${esc(BK.err)}</span> <button class="btn sm" onclick="bkPick()">اختيار مجلد تاني</button>`;
 return '<span class="mut">غير مفعّل</span>';
 }
-VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 60</span></h2>
+VIEWS.settings=()=>{const s=S.settings;return `<h2>الإعدادات والنسخ الاحتياطي <span class="mut" style="font-size:14px">الإصدار 61</span></h2>
 <div class="row" style="margin-bottom:10px"><button class="btn g" onclick="printGuide()">🖨 دليل التشغيل (صفحة واحدة للطباعة)</button></div>${pwCard()}
 <div class="card"><h3 style="margin-top:0">نسخة احتياطية</h3><p>البيانات محفوظة على هذا الجهاز وفي هذا المتصفح فقط. اعمل نسخة كل يوم أو كل أسبوع واحفظها على فلاشة أو جوجل درايف. آخر نسخة: <b>${S.lastBackup?dd(S.lastBackup):'لم تُعمل'}</b></p>
 <button class="btn g xl" onclick="doBackup()">💾 حفظ نسخة احتياطية</button>
