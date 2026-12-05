@@ -725,7 +725,7 @@ function inq(){window._scr='inq';autoSync();
     <div style="flex:1;min-width:130px"><div class="mut">من تاريخ</div><input type="date" value="${r.from}" onchange="iqSet('from',this.value)"></div>
     <div style="flex:1;min-width:130px"><div class="mut">إلى تاريخ</div><input type="date" value="${r.to}" onchange="iqSet('to',this.value)"></div>
    </div>
-   <div class="noprint" style="display:flex;gap:6px;margin-bottom:8px"><button class="btn w" onclick="iqToday()">النهاردة</button><button class="btn w" onclick="iqClear()">مسح الفلتر</button></div>
+   <div class="noprint" style="display:flex;gap:6px;margin-bottom:8px"><button class="btn w" style="flex:1;padding:12px;font-size:15px" onclick="iqToday()">النهاردة</button><button class="btn w" style="flex:1;padding:12px;font-size:15px" onclick="iqClear()">مسح الفلتر</button><button class="btn g" style="flex:1.5;padding:12px;font-size:15px" onclick="inqPrint()">🖨 طباعة / حفظ PDF</button></div>
    <div class="noprint" style="margin-bottom:8px"><input id="iqq" placeholder="بحث بكود الفستان" value="${esc(iqQ)}" oninput="iqQset(this.value)"></div>
    <div class="noprint" style="display:flex;gap:6px;margin-bottom:8px;align-items:center"><input id="iqd" inputmode="numeric" placeholder="رقم الفستان (مثلاً 3)" value="${esc(iqD)}" style="flex:1" oninput="iqDset(this.value)"><button class="btn y" style="width:auto;white-space:nowrap" onclick="iqDset(document.getElementById('iqd').value)">🔎 بحث برقم الفستان</button>${iqD?`<button class="btn w" style="width:auto" onclick="iqDset('')">✖</button>`:''}</div>`;
   if(iqD)h+=dressHistHTML(iqD);
@@ -737,7 +737,7 @@ function inq(){window._scr='inq';autoSync();
     list.forEach(b=>{const d=ds[b.dressId]||{};h+=`<div class="dc" onclick="bdet('${b.id}')" style="cursor:pointer">${ph(d)?`<img src="${ph(d)}">`:'<div class="ph">مفيش صورة</div>'}<div><b>${esc(effD(b))}${subN(b)?' <span class="mut">· '+esc(subN(b))+'</span>':''}</b><div>${esc([d.desc,d.type,d.color].filter(Boolean).join(' - '))}</div><div><b>${esc(b.name)}</b></div>${b.phone?`<div><a href="tel:${esc(b.phone)}" onclick="event.stopPropagation()">📞 ${esc(b.phone)}</a></div>`:''}<div class="mut">خروج: ${fd(b.out)} · رجوع: ${fd(b.ret)}</div><div class="mut">حجز ${esc(b.id)}${b.rem?' · باقي: '+b.rem:''}</div></div></div>`});
     h+='</div>';
   });
-  h+=`<div class="noprint" style="display:flex;gap:6px;margin-top:10px"><button class="btn g" style="flex:1;padding:12px;font-size:16px" onclick="inqPrint()">🖨 طباعة / حفظ PDF</button><button class="btn w" onclick="hub()">رجوع</button></div></div>`;
+  h+=`<div class="noprint" style="display:flex;gap:6px;margin-top:10px"><button class="btn w" onclick="hub()">رجوع</button></div></div>`;
   $('#v').innerHTML=h;
 }
 function prGo(title,head,rows,sub){
