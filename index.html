@@ -226,7 +226,7 @@ function hub(){window._scr='hub';autoSync();
      <div class="pmbtn" onclick="bk()"><div class="pmico">${ICO2.bk}</div><span>دفتر الخروج</span><b class="pmch">‹</b></div>
      <div class="pmbtn" onclick="list()"><div class="pmico">${ICO2.dress}</div><span>الفساتين</span><b class="pmch">‹</b></div>
      <div class="pmbtn" onclick="inq()"><div class="pmico">${ICO2.search}</div><span>الاستعلامات</span><b class="pmch">‹</b></div>
-     <div class="pmbtn" onclick="sched()"><div class="pmico">${ICO2.clock}</div><span>استلامات النهاردة</span><b class="pmch">‹</b></div>
+     <div class="pmbtn" onclick="sched()"><div class="pmico">${ICO2.clock}</div><span>حجوزات اليوم</span><b class="pmch">‹</b></div>
      <div class="pmbtn" onclick="nums()"><div class="pmico">${ICO2.chart}</div><span>الأرقام</span><b class="pmch">‹</b></div>
      <div class="pmbtn" onclick="store()"><div class="pmico">${ICO2.store}</div><span>المخزن</span><b class="pmch">‹</b></div>
      <div class="pmbtn" onclick="takwid()"><div class="pmico">${ICO2.tak}</div><span>تكويد</span><b class="pmch">‹</b></div>
@@ -790,7 +790,7 @@ function prGirls(){
 function prSched(){
   const t=today(),pc=meta.pc||{},ds={};(pc.dresses||[]).forEach(d=>ds[d.id]=d);
   const L=(pc.bookings||[]).filter(b=>b.out===t&&b.st==='booked').sort((a,b)=>String(meta.slots&&meta.slots[a.id]||'').localeCompare(String(meta.slots&&meta.slots[b.id]||'')));
-  prGo('استلامات النهاردة',['الميعاد','الكود','الفستان','العميلة','التليفون'],
+  prGo('حجوزات اليوم',['الميعاد','الكود','الفستان','العميلة','التليفون'],
     L.map(b=>[h12((meta.slots||{})[b.id]||''),effD(b),prDsc(ds,b),b.name||'',b.phone||'']),
     `${fd(t)} · ${L.length} استلام`);
 }
@@ -1120,7 +1120,7 @@ function sched(){window._scr='sched';
       <button class="btn g" style="padding:12px;font-size:16px" onclick="waSlot('${esc(b.id)}')">واتساب ميعادها</button>
       <button class="btn w" style="padding:12px;font-size:16px" onclick="waSlotCopy('${esc(b.id)}')">نسخ</button>
     </div></div>`}).join('');
-  $('#v').innerHTML=`<div class="wrap"><h3>استلامات النهاردة</h3>
+  $('#v').innerHTML=`<div class="wrap"><h3>حجوزات اليوم</h3>
   <div class="mut">${fd(t)} · ${list.length} استلام. المواعيد متقسّمة كل ساعة لوحدها، وتقدر تغيّر أي ميعاد.</div>
   <div class="two" style="margin-top:10px"><div><label>تبدأ من الساعة</label><input id="sst" type="time" value="${hh(start)}" onchange="slotStart(this.value)"></div><div><label>&nbsp;</label><button class="btn y" style="margin:0" onclick="slotAuto()">وزّع تاني</button></div></div>
   ${rows||'<div class="msg" style="margin-top:14px">مفيش استلامات النهاردة ✔</div>'}
